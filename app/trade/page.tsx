@@ -1,7 +1,18 @@
-export default function Trade() {
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+
+function TradeContent() {
+  const params = useSearchParams();
+  const symbol = params.get("symbol") || "BTC";
+  return <div className="p-8 text-white">Trading {symbol}...</div>;
+}
+
+export default function TradePage() {
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold">Trade</h1>
-    </div>
+    <Suspense fallback={<div className="p-8 text-white">Loading...</div>}>
+      <TradeContent />
+    </Suspense>
   );
 }
