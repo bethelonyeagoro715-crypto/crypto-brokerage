@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import AppShell from "@/components/AppShell";
 
 export const metadata: Metadata = {
-  title: "Crypto Brokerage",
-  description: "Buy, trade and manage crypto assets with Admerce.",
+  title: "Admerce — Crypto Brokerage",
+  description: "Trade and manage crypto assets on Admerce.",
 };
 
 export default function RootLayout({
@@ -14,8 +15,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className="font-sans antialiased">
-        <AppShell>{children}</AppShell>
+      <body className="font-sans antialiased bg-[#0a0d14] text-slate-100">
+        <Suspense fallback={<div className="min-h-screen bg-[#0a0d14]" />}>
+          <AppShell>{children}</AppShell>
+        </Suspense>
       </body>
     </html>
   );
