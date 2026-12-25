@@ -17,17 +17,13 @@ import {
   ChevronDown,
   BarChart3,
   Users,
-  Wallet,
   Activity,
   ArrowUpRight,
   RefreshCw,
-  Star,
-  Check,
-  Menu,
-  X,
-  Radio,
   Sliders,
+  Radio,
 } from "lucide-react";
+import LandingNavbar from "@/components/LandingNavbar";
 
 interface HeroAsset {
   symbol: string;
@@ -83,8 +79,7 @@ const RISK_PROFILES = [
     spotWeight: 15,
     drawdown: "4.2%",
     desc: "USDT Stable Pool + BTC Grid preservation",
-    color: "text-emerald-400",
-    bar: "from-emerald-500 to-teal-400",
+    color: "text-emerald-600 dark:text-emerald-400",
   },
   {
     id: "balanced",
@@ -95,8 +90,7 @@ const RISK_PROFILES = [
     spotWeight: 15,
     drawdown: "9.6%",
     desc: "Blended BTC Yield Vault + verified Copy Experts",
-    color: "text-cyan-400",
-    bar: "from-cyan-400 to-blue-500",
+    color: "text-cyan-600 dark:text-cyan-400",
   },
   {
     id: "growth",
@@ -107,8 +101,7 @@ const RISK_PROFILES = [
     spotWeight: 15,
     drawdown: "17.8%",
     desc: "High-conviction Copy Experts + SOL High-Yield",
-    color: "text-rose-400",
-    bar: "from-rose-500 to-amber-500",
+    color: "text-rose-600 dark:text-rose-400",
   },
 ];
 
@@ -117,43 +110,49 @@ const FEATURES = [
     title: "Quick Trade & Perpetuals",
     desc: "Execute Crypto, Forex, Commodities, and Indices with up to 25x leverage, instant mark-price telemetry, and sub-second order routing.",
     icon: Zap,
-    accent: "text-cyan-400",
+    accent: "text-cyan-600 dark:text-cyan-400",
     badge: "25x Leverage",
+    href: "/dashboard",
   },
   {
     title: "Verified Copy Experts",
     desc: "Mirror vetted macro, quant, and scalping traders automatically. Pause, resume, or stop copying at any moment.",
     icon: Copy,
-    accent: "text-indigo-400",
+    accent: "text-indigo-600 dark:text-indigo-400",
     badge: "Auto-Mirror",
+    href: "/copy-experts",
   },
   {
     title: "Yield Subscriptions",
     desc: "Allocate idle capital into real-time accrual vaults. Claim payouts directly to your wallet balance with full ledger transparency.",
     icon: Layers,
-    accent: "text-emerald-400",
+    accent: "text-emerald-600 dark:text-emerald-400",
     badge: "Up to 18.4% APY",
+    href: "/subscriptions",
   },
   {
     title: "Dual-Ledger Accounting",
     desc: "Separate wallet Funds Log (In/Out with running balance) from a complete Transactions audit trail covering trades, fees, and referrals.",
     icon: BarChart3,
-    accent: "text-purple-400",
+    accent: "text-purple-600 dark:text-purple-400",
     badge: "Option B Ledger",
+    href: "/transactions",
   },
   {
     title: "Tiered KYC & Security",
     desc: "Multi-step identity verification, 2FA withdrawal protection, session management, and encrypted document custody.",
     icon: ShieldCheck,
-    accent: "text-amber-400",
+    accent: "text-amber-600 dark:text-amber-400",
     badge: "Tier 0 – 3",
+    href: "/kyc",
   },
   {
     title: "Multi-Tier Referrals",
     desc: "Earn 10% / 5% / 2% recurring commissions across three referral levels with instant credit to your wallet balance.",
     icon: Users,
-    accent: "text-cyan-300",
+    accent: "text-cyan-600 dark:text-cyan-300",
     badge: "3-Level Network",
+    href: "/referrals",
   },
 ];
 
@@ -185,15 +184,18 @@ function buildSvgPath(values: number[], width = 300, height = 96): string {
   return values
     .map((v, i) => {
       const x = Number((i * stepX).toFixed(1));
-      const y = Number((height - 10 - ((v - min) / range) * (height - 20)).toFixed(1));
+      const y = Number(
+        (height - 10 - ((v - min) / range) * (height - 20)).toFixed(1)
+      );
       return `${i === 0 ? "M" : "L"} ${x} ${y}`;
     })
     .join(" ");
 }
 
 export default function LandingPage() {
-  const [mobileNav, setMobileNav] = useState(false);
-  const [heroAssets, setHeroAssets] = useState<HeroAsset[]>(INITIAL_HERO_ASSETS);
+  const [heroAssets, setHeroAssets] = useState<HeroAsset[]>(
+    INITIAL_HERO_ASSETS
+  );
   const [activeSymbol, setActiveSymbol] = useState("BTC/USD");
   const [livePulse, setLivePulse] = useState(true);
   const [leverage, setLeverage] = useState(5);
@@ -207,7 +209,9 @@ export default function LandingPage() {
       setHeroAssets((prev) =>
         prev.map((a) => {
           const delta = (Math.random() - 0.47) * 0.003;
-          const nextPrice = Number((a.price * (1 + delta)).toFixed(a.price < 5 ? 4 : 2));
+          const nextPrice = Number(
+            (a.price * (1 + delta)).toFixed(a.price < 5 ? 4 : 2)
+          );
           const nextChange = Number((a.change + delta * 100).toFixed(2));
           const nextHistory = [...a.history.slice(-11), nextPrice];
           return {
@@ -244,140 +248,26 @@ export default function LandingPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#070a10] text-slate-100 overflow-x-hidden relative">
+    <div className="min-h-screen bg-[var(--ad-page-deep)] text-[var(--ad-text)] overflow-x-hidden relative">
       {/* Background Grid + Ambient Glows */}
       <div className="pointer-events-none fixed inset-0 z-0">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.025)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.025)_1px,transparent_1px)] bg-[size:64px_64px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--ad-grid)_1px,transparent_1px),linear-gradient(to_bottom,var(--ad-grid)_1px,transparent_1px)] bg-[size:64px_64px]" />
         <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[720px] h-[420px] bg-cyan-500/12 rounded-full blur-[130px]" />
         <div className="absolute top-[38%] -left-32 w-[460px] h-[460px] bg-violet-600/10 rounded-full blur-[130px]" />
         <div className="absolute bottom-0 right-0 w-[520px] h-[520px] bg-blue-600/10 rounded-full blur-[140px]" />
       </div>
 
-      {/* Sticky Navbar */}
-      <header className="sticky top-0 z-40 border-b border-white/5 bg-[#070a10]/80 backdrop-blur-2xl">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 h-18 py-3.5 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center shadow-[0_0_20px_rgba(34,211,238,0.25)]">
-              <Sparkles size={18} className="text-cyan-400" />
-            </div>
-            <div className="leading-tight">
-              <span className="text-base font-extrabold tracking-tight text-white">
-                Admerce
-              </span>
-              <span className="hidden sm:inline-block ml-2 text-[10px] font-bold uppercase tracking-widest text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded-full">
-                Brokerage
-              </span>
-            </div>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
-            <a href="#terminal" className="hover:text-white transition">
-              Terminal
-            </a>
-            <a href="#features" className="hover:text-white transition">
-              Features
-            </a>
-            <a href="#simulator" className="hover:text-white transition">
-              Yield & Risk
-            </a>
-            <a href="#security" className="hover:text-white transition">
-              Security
-            </a>
-            <a href="#faq" className="hover:text-white transition">
-              FAQ
-            </a>
-          </nav>
-
-          <div className="hidden md:flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-200 bg-white/5 hover:bg-white/10 border border-white/10 transition"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-black bg-cyan-400 hover:bg-cyan-300 shadow-[0_0_20px_rgba(34,211,238,0.35)] transition"
-            >
-              Launch App <ArrowRight size={14} />
-            </Link>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setMobileNav((v) => !v)}
-            className="md:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-slate-200"
-            aria-label="Toggle menu"
-          >
-            {mobileNav ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-
-        <AnimatePresence>
-          {mobileNav && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="md:hidden overflow-hidden border-t border-white/5 bg-[#0a0d14] px-4 py-4 space-y-3"
-            >
-              <a
-                href="#terminal"
-                onClick={() => setMobileNav(false)}
-                className="block py-2 text-sm text-slate-300"
-              >
-                Terminal
-              </a>
-              <a
-                href="#features"
-                onClick={() => setMobileNav(false)}
-                className="block py-2 text-sm text-slate-300"
-              >
-                Features
-              </a>
-              <a
-                href="#simulator"
-                onClick={() => setMobileNav(false)}
-                className="block py-2 text-sm text-slate-300"
-              >
-                Yield & Risk
-              </a>
-              <a
-                href="#security"
-                onClick={() => setMobileNav(false)}
-                className="block py-2 text-sm text-slate-300"
-              >
-                Security
-              </a>
-              <a
-                href="#faq"
-                onClick={() => setMobileNav(false)}
-                className="block py-2 text-sm text-slate-300"
-              >
-                FAQ
-              </a>
-              <div className="pt-2 flex flex-col gap-2.5">
-                <Link
-                  href="/dashboard"
-                  className="w-full py-3 rounded-xl text-center text-sm font-bold text-black bg-cyan-400"
-                >
-                  Launch Dashboard
-                </Link>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
+      {/* Top Mega-Menu Navbar */}
+      <LandingNavbar />
 
       <main className="relative z-10">
         {/* HERO SECTION */}
         <section className="max-w-7xl mx-auto px-4 md:px-8 pt-12 pb-20 md:pt-20 md:pb-28 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Copy */}
           <div className="lg:col-span-6 space-y-6">
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-xs font-semibold text-cyan-300"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-xs font-semibold text-cyan-600 dark:text-cyan-300"
             >
               <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
               Institutional Execution · Retail Simplicity
@@ -387,10 +277,10 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05 }}
-              className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.08]"
+              className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--ad-text)] leading-[1.08]"
             >
               One Brokerage for{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-indigo-400">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 via-sky-400 to-indigo-500 dark:from-cyan-400 dark:via-sky-300 dark:to-indigo-400">
                 Spot, Copy Trading & Yield
               </span>
             </motion.h1>
@@ -399,7 +289,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="text-base sm:text-lg text-slate-400 leading-relaxed max-w-xl"
+              className="text-base sm:text-lg text-[var(--ad-muted)] leading-relaxed max-w-xl"
             >
               Trade multi-asset markets with up to 25x leverage, mirror verified
               experts automatically, and compound idle capital in real-time
@@ -413,68 +303,86 @@ export default function LandingPage() {
               className="flex flex-wrap items-center gap-3.5 pt-2"
             >
               <Link
-                href="/dashboard"
+                href="/signup"
                 className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-black font-extrabold text-sm shadow-[0_0_30px_rgba(34,211,238,0.35)] transition-all"
               >
-                Launch Dashboard <ArrowRight size={17} />
+                Create Account <ArrowRight size={17} />
               </Link>
               <Link
-                href="/markets"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-bold text-white transition"
+                href="/dashboard"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[var(--ad-hover)] hover:bg-[var(--ad-border)] border border-[var(--ad-border-strong)] text-sm font-bold text-[var(--ad-text)] transition"
               >
-                Explore Markets <ArrowUpRight size={16} className="text-cyan-400" />
+                Launch Dashboard{" "}
+                <ArrowUpRight size={16} className="text-cyan-500" />
               </Link>
             </motion.div>
 
-            {/* Trust Metrics */}
-            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-white/5 max-w-lg">
+            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-[var(--ad-border)] max-w-lg">
               <div>
-                <p className="text-2xl font-extrabold text-white">$4.8B+</p>
-                <p className="text-xs text-slate-400 mt-0.5">30d Volume Telemetry</p>
+                <p className="text-2xl font-extrabold text-[var(--ad-text)]">
+                  $4.8B+
+                </p>
+                <p className="text-xs text-[var(--ad-muted)] mt-0.5">
+                  30d Volume Telemetry
+                </p>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-white">18.4%</p>
-                <p className="text-xs text-slate-400 mt-0.5">Max Vault APY</p>
+                <p className="text-2xl font-extrabold text-[var(--ad-text)]">
+                  18.4%
+                </p>
+                <p className="text-xs text-[var(--ad-muted)] mt-0.5">
+                  Max Vault APY
+                </p>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-white">&lt;15ms</p>
-                <p className="text-xs text-slate-400 mt-0.5">Order Routing</p>
+                <p className="text-2xl font-extrabold text-[var(--ad-text)]">
+                  &lt;15ms
+                </p>
+                <p className="text-xs text-[var(--ad-muted)] mt-0.5">
+                  Order Routing
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Right Interactive Terminal Preview */}
+          {/* Interactive Terminal Preview */}
           <motion.div
             id="terminal"
             initial={{ opacity: 0, scale: 0.96, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ delay: 0.12, type: "spring", stiffness: 220, damping: 26 }}
+            transition={{
+              delay: 0.12,
+              type: "spring",
+              stiffness: 220,
+              damping: 26,
+            }}
             className="lg:col-span-6"
           >
-            <div className="relative rounded-3xl bg-[#0d111a]/90 border border-white/10 p-5 md:p-6 shadow-2xl backdrop-blur-2xl overflow-hidden">
+            <div className="relative rounded-3xl bg-[var(--ad-card)] border border-[var(--ad-border)] p-5 md:p-6 shadow-2xl backdrop-blur-2xl overflow-hidden">
               <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
-              {/* Terminal Topbar */}
-              <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/5">
+              <div className="flex items-center justify-between gap-3 pb-4 border-b border-[var(--ad-border)]">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
                   <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/80" />
-                  <span className="ml-2 text-xs font-mono text-slate-400">
+                  <span className="ml-2 text-xs font-mono text-[var(--ad-muted)]">
                     ADMERCE://TERMINAL
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setLivePulse((v) => !v)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-bold text-emerald-400"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-bold text-emerald-600 dark:text-emerald-400"
                 >
-                  <Radio size={12} className={livePulse ? "animate-pulse" : ""} />
+                  <Radio
+                    size={12}
+                    className={livePulse ? "animate-pulse" : ""}
+                  />
                   {livePulse ? "LIVE FEED" : "PAUSED"}
                 </button>
               </div>
 
-              {/* Asset Switcher */}
               <div className="grid grid-cols-4 gap-2 mt-4">
                 {heroAssets.map((asset) => {
                   const active = asset.symbol === activeSymbol;
@@ -486,15 +394,17 @@ export default function LandingPage() {
                       className={`p-2.5 rounded-xl border text-left transition-all ${
                         active
                           ? "bg-cyan-500/15 border-cyan-400/40"
-                          : "bg-white/[0.02] border-white/5 hover:border-white/15"
+                          : "bg-[var(--ad-hover)] border-[var(--ad-border)] hover:border-[var(--ad-border-strong)]"
                       }`}
                     >
-                      <p className="text-[11px] font-bold text-white truncate">
+                      <p className="text-[11px] font-bold text-[var(--ad-text)] truncate">
                         {asset.symbol}
                       </p>
                       <p
                         className={`text-[10px] font-semibold mt-0.5 ${
-                          asset.change >= 0 ? "text-emerald-400" : "text-rose-400"
+                          asset.change >= 0
+                            ? "text-emerald-600 dark:text-emerald-400"
+                            : "text-rose-600 dark:text-rose-400"
                         }`}
                       >
                         {asset.change >= 0 ? "+" : ""}
@@ -505,14 +415,13 @@ export default function LandingPage() {
                 })}
               </div>
 
-              {/* Price + SVG Area Chart */}
-              <div className="mt-5 p-4 rounded-2xl bg-black/40 border border-white/5">
+              <div className="mt-5 p-4 rounded-2xl bg-[var(--ad-input)] border border-[var(--ad-border)]">
                 <div className="flex items-end justify-between gap-4 mb-3">
                   <div>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-[var(--ad-muted)]">
                       {activeAsset.name} · {activeAsset.symbol}
                     </p>
-                    <p className="text-3xl font-extrabold text-white font-mono tracking-tight mt-0.5">
+                    <p className="text-3xl font-extrabold text-[var(--ad-text)] font-mono tracking-tight mt-0.5">
                       $
                       {activeAsset.price.toLocaleString(undefined, {
                         minimumFractionDigits: 2,
@@ -523,8 +432,8 @@ export default function LandingPage() {
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-bold border ${
                       activeAsset.change >= 0
-                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                        : "bg-rose-500/10 text-rose-400 border-rose-500/20"
+                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                        : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
                     }`}
                   >
                     {activeAsset.change >= 0 ? "▲ +" : "▼ "}
@@ -568,14 +477,13 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Quick Trade Strip */}
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center p-4 rounded-2xl bg-white/[0.03] border border-white/10">
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center p-4 rounded-2xl bg-[var(--ad-hover)] border border-[var(--ad-border)]">
                 <div className="sm:col-span-5">
-                  <p className="text-[11px] text-slate-400 mb-1">
+                  <p className="text-[11px] text-[var(--ad-muted)] mb-1">
                     Quick Leverage
                   </p>
                   <div className="flex items-center gap-2">
-                    <Sliders size={14} className="text-cyan-400" />
+                    <Sliders size={14} className="text-cyan-500" />
                     <input
                       type="range"
                       min={1}
@@ -584,7 +492,7 @@ export default function LandingPage() {
                       onChange={(e) => setLeverage(Number(e.target.value))}
                       className="ad-slider"
                     />
-                    <span className="text-xs font-mono font-bold text-cyan-300 w-9 text-right">
+                    <span className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-300 w-9 text-right">
                       {leverage}x
                     </span>
                   </div>
@@ -599,7 +507,7 @@ export default function LandingPage() {
                   </Link>
                   <Link
                     href="/dashboard"
-                    className="flex-1 py-2.5 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-extrabold text-center transition"
+                    className="flex-1 py-2.5 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs font-extrabold text-center transition"
                   >
                     SELL
                   </Link>
@@ -609,50 +517,58 @@ export default function LandingPage() {
           </motion.div>
         </section>
 
-        {/* LIVE MARQUEE STRIP */}
-        <section className="border-y border-white/5 bg-[#0a0e17]/80 py-4">
+        {/* Ticker Strip */}
+        <section className="border-y border-[var(--ad-border)] bg-[var(--ad-card)] py-4">
           <div className="ad-marquee">
             <div className="ad-marquee-track">
-              {[...heroAssets, ...heroAssets, ...heroAssets, ...heroAssets].map(
-                (a, i) => (
-                  <div
-                    key={`${a.symbol}-${i}`}
-                    className="flex items-center gap-4 px-4 py-2 rounded-xl bg-white/[0.03] border border-white/5 min-w-[185px]"
+              {[
+                ...heroAssets,
+                ...heroAssets,
+                ...heroAssets,
+                ...heroAssets,
+              ].map((a, i) => (
+                <div
+                  key={`${a.symbol}-${i}`}
+                  className="flex items-center gap-4 px-4 py-2 rounded-xl bg-[var(--ad-hover)] border border-[var(--ad-border)] min-w-[185px]"
+                >
+                  <span className="text-xs font-bold text-[var(--ad-text)]">
+                    {a.symbol}
+                  </span>
+                  <span className="text-xs font-mono text-[var(--ad-text-soft)]">
+                    $
+                    {a.price.toLocaleString(undefined, {
+                      maximumFractionDigits: 2,
+                    })}
+                  </span>
+                  <span
+                    className={`text-xs font-bold ${
+                      a.change >= 0
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-rose-600 dark:text-rose-400"
+                    }`}
                   >
-                    <span className="text-xs font-bold text-white">
-                      {a.symbol}
-                    </span>
-                    <span className="text-xs font-mono text-slate-300">
-                      $
-                      {a.price.toLocaleString(undefined, {
-                        maximumFractionDigits: 2,
-                      })}
-                    </span>
-                    <span
-                      className={`text-xs font-bold ${
-                        a.change >= 0 ? "text-emerald-400" : "text-rose-400"
-                      }`}
-                    >
-                      {a.change >= 0 ? "+" : ""}
-                      {a.change.toFixed(2)}%
-                    </span>
-                  </div>
-                )
-              )}
+                    {a.change >= 0 ? "+" : ""}
+                    {a.change.toFixed(2)}%
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* BENTO FEATURES */}
-        <section id="features" className="max-w-7xl mx-auto px-4 md:px-8 py-20 md:py-28">
+        {/* Features */}
+        <section
+          id="features"
+          className="max-w-7xl mx-auto px-4 md:px-8 py-20 md:py-28"
+        >
           <div className="max-w-2xl mb-12">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-600 dark:text-cyan-400">
               Built for serious execution
             </p>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight mt-2">
+            <h2 className="text-3xl md:text-4xl font-extrabold text-[var(--ad-text)] tracking-tight mt-2">
               Everything you need in one unified brokerage architecture
             </h2>
-            <p className="text-sm md:text-base text-slate-400 mt-3">
+            <p className="text-sm md:text-base text-[var(--ad-muted)] mt-3">
               The best of institutional telemetry and modern retail UX—without
               juggling five disconnected platforms.
             </p>
@@ -668,30 +584,30 @@ export default function LandingPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: idx * 0.04 }}
-                  className="rounded-3xl bg-[#0d111a]/80 border border-white/5 hover:border-cyan-400/30 p-6 transition-all flex flex-col justify-between gap-5 group"
+                  className="rounded-3xl bg-[var(--ad-card)] border border-[var(--ad-border)] hover:border-cyan-400/30 p-6 transition-all flex flex-col justify-between gap-5 group"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3">
-                      <div className="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center group-hover:scale-105 transition-transform">
+                      <div className="w-11 h-11 rounded-2xl bg-[var(--ad-hover)] border border-[var(--ad-border)] flex items-center justify-center group-hover:scale-105 transition-transform">
                         <Icon size={21} className={feat.accent} />
                       </div>
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/5 border border-white/10 text-slate-300">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[var(--ad-hover)] border border-[var(--ad-border)] text-[var(--ad-text-soft)]">
                         {feat.badge}
                       </span>
                     </div>
-                    <h3 className="text-lg font-bold text-white mt-5">
+                    <h3 className="text-lg font-bold text-[var(--ad-text)] mt-5">
                       {feat.title}
                     </h3>
-                    <p className="text-xs md:text-sm text-slate-400 mt-2 leading-relaxed">
+                    <p className="text-xs md:text-sm text-[var(--ad-muted)] mt-2 leading-relaxed">
                       {feat.desc}
                     </p>
                   </div>
 
                   <Link
-                    href="/dashboard"
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-400 hover:text-cyan-300 transition"
+                    href={feat.href}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 transition"
                   >
-                    Try in Dashboard <ArrowRight size={13} />
+                    Open Screen <ArrowRight size={13} />
                   </Link>
                 </motion.div>
               );
@@ -699,32 +615,34 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* INTERACTIVE RISK & YIELD SIMULATOR */}
-        <section id="simulator" className="max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-20">
-          <div className="rounded-3xl bg-gradient-to-br from-[#0d121d] via-[#101624] to-[#0c1018] border border-white/10 p-6 md:p-10 shadow-2xl">
+        {/* Simulator */}
+        <section
+          id="simulator"
+          className="max-w-7xl mx-auto px-4 md:px-8 py-12 md:py-20"
+        >
+          <div className="rounded-3xl bg-[var(--ad-card)] border border-[var(--ad-border)] p-6 md:p-10 shadow-2xl">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
               <div>
-                <span className="text-xs font-bold uppercase tracking-widest text-violet-400">
+                <span className="text-xs font-bold uppercase tracking-widest text-violet-600 dark:text-violet-400">
                   Personalized Onboarding Preview
                 </span>
-                <h2 className="text-2xl md:text-3xl font-extrabold text-white mt-1">
+                <h2 className="text-2xl md:text-3xl font-extrabold text-[var(--ad-text)] mt-1">
                   Simulate your Admerce Risk & Yield Blend
                 </h2>
-                <p className="text-sm text-slate-400 mt-2 max-w-2xl">
+                <p className="text-sm text-[var(--ad-muted)] mt-2 max-w-2xl">
                   Choose a risk profile and allocation amount to preview how
                   Admerce combines Yield Subscriptions, Copy Experts, and Spot
                   crypto.
                 </p>
               </div>
 
-              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300">
-                <RefreshCw size={13} className="text-cyan-400" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[var(--ad-hover)] border border-[var(--ad-border)] text-xs text-[var(--ad-text-soft)]">
+                <RefreshCw size={13} className="text-cyan-500" />
                 Matches Onboarding Profile
               </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              {/* Controls */}
               <div className="lg:col-span-7 space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {RISK_PROFILES.map((p) => {
@@ -736,19 +654,19 @@ export default function LandingPage() {
                         onClick={() => setRiskId(p.id)}
                         className={`p-4 rounded-2xl border text-left transition-all ${
                           active
-                            ? "bg-white/10 border-cyan-400/50 shadow-[0_0_20px_rgba(34,211,238,0.12)]"
-                            : "bg-black/30 border-white/10 hover:border-white/20"
+                            ? "bg-cyan-500/10 border-cyan-400/50 shadow-[0_0_20px_rgba(34,211,238,0.12)]"
+                            : "bg-[var(--ad-input)] border-[var(--ad-border)] hover:border-[var(--ad-border-strong)]"
                         }`}
                       >
                         <div className="flex items-center justify-between">
                           <span className={`text-sm font-bold ${p.color}`}>
                             {p.label}
                           </span>
-                          <span className="text-xs font-mono font-bold text-white">
+                          <span className="text-xs font-mono font-bold text-[var(--ad-text)]">
                             {p.apy}%
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-400 mt-1.5 leading-relaxed">
+                        <p className="text-[11px] text-[var(--ad-muted)] mt-1.5 leading-relaxed">
                           {p.desc}
                         </p>
                       </button>
@@ -758,10 +676,10 @@ export default function LandingPage() {
 
                 <div>
                   <div className="flex justify-between items-center mb-2">
-                    <label className="text-xs font-semibold text-slate-300">
+                    <label className="text-xs font-semibold text-[var(--ad-text-soft)]">
                       Simulated Capital Allocation (USD)
                     </label>
-                    <span className="text-base font-extrabold text-cyan-300 font-mono">
+                    <span className="text-base font-extrabold text-cyan-600 dark:text-cyan-300 font-mono">
                       ${simAmount.toLocaleString()}
                     </span>
                   </div>
@@ -774,40 +692,41 @@ export default function LandingPage() {
                     onChange={(e) => setSimAmount(Number(e.target.value))}
                     className="ad-slider"
                   />
-                  <div className="flex justify-between text-[11px] text-slate-500 mt-1">
+                  <div className="flex justify-between text-[11px] text-[var(--ad-muted-dim)] mt-1">
                     <span>$500</span>
                     <span>$25,000</span>
                     <span>$50,000</span>
                   </div>
                 </div>
 
-                {/* Allocation Bars */}
                 <div className="space-y-3 pt-2">
                   {[
                     {
                       label: "Yield Subscriptions",
                       pct: activeRisk.yieldWeight,
-                      color: "bg-emerald-400",
+                      color: "bg-emerald-500",
                     },
                     {
                       label: "Copy Experts Allocation",
                       pct: activeRisk.copyWeight,
-                      color: "bg-cyan-400",
+                      color: "bg-cyan-500",
                     },
                     {
                       label: "Spot / Quick Trade Reserve",
                       pct: activeRisk.spotWeight,
-                      color: "bg-violet-400",
+                      color: "bg-violet-500",
                     },
                   ].map((bar) => (
                     <div key={bar.label}>
                       <div className="flex justify-between text-xs mb-1">
-                        <span className="text-slate-300">{bar.label}</span>
-                        <span className="font-mono font-bold text-white">
+                        <span className="text-[var(--ad-text-soft)]">
+                          {bar.label}
+                        </span>
+                        <span className="font-mono font-bold text-[var(--ad-text)]">
                           {bar.pct}%
                         </span>
                       </div>
-                      <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
+                      <div className="h-2 w-full bg-[var(--ad-border)] rounded-full overflow-hidden">
                         <motion.div
                           animate={{ width: `${bar.pct}%` }}
                           transition={{ duration: 0.35 }}
@@ -819,58 +738,49 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Output Card */}
-              <div className="lg:col-span-5 rounded-3xl bg-black/50 border border-white/10 p-6 space-y-5">
+              <div className="lg:col-span-5 rounded-3xl bg-[var(--ad-input)] border border-[var(--ad-border)] p-6 space-y-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-wider text-slate-400">
+                  <span className="text-xs uppercase tracking-wider text-[var(--ad-muted)]">
                     Projected Blended APY
                   </span>
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold border ${
-                      activeRisk.id === "conservative"
-                        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                        : activeRisk.id === "balanced"
-                        ? "bg-cyan-500/10 text-cyan-300 border-cyan-500/20"
-                        : "bg-rose-500/10 text-rose-400 border-rose-500/20"
-                    }`}
-                  >
+                  <span className="px-2.5 py-1 rounded-full text-[11px] font-bold border bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 border-cyan-500/20">
                     {activeRisk.label}
                   </span>
                 </div>
 
                 <div>
-                  <p className="text-4xl font-black text-white font-mono">
+                  <p className="text-4xl font-black text-[var(--ad-text)] font-mono">
                     {activeRisk.apy}%
                   </p>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-[var(--ad-muted)] mt-1">
                     Max historical drawdown:{" "}
-                    <span className="text-white font-semibold">
+                    <span className="text-[var(--ad-text)] font-semibold">
                       {activeRisk.drawdown}
                     </span>
                   </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 pt-2">
-                  <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/5">
-                    <p className="text-[11px] text-slate-400">
+                  <div className="p-3.5 rounded-2xl bg-[var(--ad-card-solid)] border border-[var(--ad-border)]">
+                    <p className="text-[11px] text-[var(--ad-muted)]">
                       Est. Monthly Yield
                     </p>
-                    <p className="text-lg font-bold text-emerald-400 mt-1 font-mono">
+                    <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 mt-1 font-mono">
                       +${projectedMonthly.toLocaleString()}
                     </p>
                   </div>
-                  <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/5">
-                    <p className="text-[11px] text-slate-400">
+                  <div className="p-3.5 rounded-2xl bg-[var(--ad-card-solid)] border border-[var(--ad-border)]">
+                    <p className="text-[11px] text-[var(--ad-muted)]">
                       Est. Yearly Yield
                     </p>
-                    <p className="text-lg font-bold text-cyan-300 mt-1 font-mono">
+                    <p className="text-lg font-bold text-cyan-600 dark:text-cyan-300 mt-1 font-mono">
                       +${projectedYearly.toLocaleString()}
                     </p>
                   </div>
                 </div>
 
                 <Link
-                  href="/dashboard"
+                  href="/subscriptions/new"
                   className="block w-full py-3.5 rounded-2xl text-center text-sm font-extrabold text-black bg-cyan-400 hover:bg-cyan-300 transition shadow-[0_0_20px_rgba(34,211,238,0.3)]"
                 >
                   Start with {activeRisk.label} Profile
@@ -880,17 +790,20 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* SECURITY & COMPLIANCE */}
-        <section id="security" className="max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24">
+        {/* Security */}
+        <section
+          id="security"
+          className="max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-5 space-y-5">
-              <span className="text-xs font-bold uppercase tracking-widest text-emerald-400">
+              <span className="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
                 Institutional Custody & Compliance
               </span>
-              <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+              <h2 className="text-3xl md:text-4xl font-extrabold text-[var(--ad-text)] tracking-tight">
                 Engineered to protect every deposit, trade, and withdrawal
               </h2>
-              <p className="text-sm md:text-base text-slate-400 leading-relaxed">
+              <p className="text-sm md:text-base text-[var(--ad-muted)] leading-relaxed">
                 From Tiered KYC verification to 2FA-authenticated withdrawals
                 and dual-ledger auditing, Admerce gives you complete visibility
                 and control over your capital.
@@ -905,9 +818,12 @@ export default function LandingPage() {
                 ].map((item) => (
                   <div
                     key={item}
-                    className="flex items-center gap-2.5 p-3 rounded-xl bg-white/[0.03] border border-white/5 text-xs font-semibold text-slate-200"
+                    className="flex items-center gap-2.5 p-3 rounded-xl bg-[var(--ad-hover)] border border-[var(--ad-border)] text-xs font-semibold text-[var(--ad-text-soft)]"
                   >
-                    <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
+                    <CheckCircle2
+                      size={15}
+                      className="text-emerald-500 shrink-0"
+                    />
                     {item}
                   </div>
                 ))}
@@ -941,15 +857,15 @@ export default function LandingPage() {
                 return (
                   <div
                     key={card.title}
-                    className="rounded-3xl bg-[#0d111a]/80 border border-white/5 p-6 hover:border-white/15 transition"
+                    className="rounded-3xl bg-[var(--ad-card)] border border-[var(--ad-border)] p-6 hover:border-[var(--ad-border-strong)] transition"
                   >
-                    <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-600 dark:text-cyan-400 mb-4">
                       <Icon size={19} />
                     </div>
-                    <h3 className="text-base font-bold text-white">
+                    <h3 className="text-base font-bold text-[var(--ad-text)]">
                       {card.title}
                     </h3>
-                    <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                    <p className="text-xs text-[var(--ad-muted)] mt-2 leading-relaxed">
                       {card.desc}
                     </p>
                   </div>
@@ -960,12 +876,15 @@ export default function LandingPage() {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="max-w-4xl mx-auto px-4 md:px-8 py-16 md:py-24">
+        <section
+          id="faq"
+          className="max-w-4xl mx-auto px-4 md:px-8 py-16 md:py-24"
+        >
           <div className="text-center mb-10">
-            <span className="text-xs font-bold uppercase tracking-widest text-cyan-400">
+            <span className="text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
               Frequently Asked Questions
             </span>
-            <h2 className="text-3xl font-extrabold text-white mt-2">
+            <h2 className="text-3xl font-extrabold text-[var(--ad-text)] mt-2">
               Everything about Admerce
             </h2>
           </div>
@@ -976,19 +895,19 @@ export default function LandingPage() {
               return (
                 <div
                   key={faq.q}
-                  className="rounded-2xl bg-[#0d111a]/80 border border-white/5 overflow-hidden"
+                  className="rounded-2xl bg-[var(--ad-card)] border border-[var(--ad-border)] overflow-hidden"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(open ? null : idx)}
                     className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left"
                   >
-                    <span className="text-sm md:text-base font-bold text-white">
+                    <span className="text-sm md:text-base font-bold text-[var(--ad-text)]">
                       {faq.q}
                     </span>
                     <ChevronDown
                       size={18}
-                      className={`text-slate-400 transition-transform ${
+                      className={`text-[var(--ad-muted)] transition-transform ${
                         open ? "rotate-180" : ""
                       }`}
                     />
@@ -999,7 +918,7 @@ export default function LandingPage() {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        className="px-5 pb-4 text-xs md:text-sm text-slate-400 leading-relaxed border-t border-white/5 pt-3"
+                        className="px-5 pb-4 text-xs md:text-sm text-[var(--ad-muted)] leading-relaxed border-t border-[var(--ad-border)] pt-3"
                       >
                         {faq.a}
                       </motion.div>
@@ -1011,30 +930,30 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* FINAL CTA */}
+        {/* Final CTA */}
         <section className="max-w-7xl mx-auto px-4 md:px-8 pb-20">
           <div className="rounded-3xl bg-gradient-to-r from-cyan-500/15 via-blue-600/15 to-violet-600/15 border border-cyan-400/25 p-8 md:p-12 text-center relative overflow-hidden">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(34,211,238,0.2),transparent_60%)] pointer-events-none" />
             <div className="relative z-10 max-w-2xl mx-auto space-y-5">
-              <h2 className="text-3xl md:text-4xl font-black text-white tracking-tight">
+              <h2 className="text-3xl md:text-4xl font-black text-[var(--ad-text)] tracking-tight">
                 Ready to trade, copy, and earn on Admerce?
               </h2>
-              <p className="text-sm md:text-base text-slate-300">
+              <p className="text-sm md:text-base text-[var(--ad-text-soft)]">
                 Launch the dashboard, complete your personalized risk setup, and
                 start building your portfolio in minutes.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <Link
-                  href="/dashboard"
+                  href="/signup"
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-cyan-400 hover:bg-cyan-300 text-black font-extrabold text-sm shadow-[0_0_25px_rgba(34,211,238,0.4)] transition"
                 >
-                  Launch Dashboard <ArrowRight size={16} />
+                  Create Free Account <ArrowRight size={16} />
                 </Link>
                 <Link
-                  href="/copy-experts"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-bold text-white transition"
+                  href="/login"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-[var(--ad-card-solid)] hover:bg-[var(--ad-hover)] border border-[var(--ad-border-strong)] text-sm font-bold text-[var(--ad-text)] transition"
                 >
-                  Browse Copy Experts
+                  Sign In to Dashboard
                 </Link>
               </div>
             </div>
@@ -1042,43 +961,42 @@ export default function LandingPage() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-white/5 bg-[#070a10] py-10">
+      <footer className="border-t border-[var(--ad-border)] bg-[var(--ad-card-solid)] py-10">
         <div className="max-w-7xl mx-auto px-4 md:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center">
-              <Sparkles size={16} className="text-cyan-400" />
+              <Sparkles size={16} className="text-cyan-500" />
             </div>
             <div>
-              <p className="text-sm font-bold text-white">Admerce</p>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-sm font-bold text-[var(--ad-text)]">Admerce</p>
+              <p className="text-[11px] text-[var(--ad-muted)]">
                 Institutional Crypto Brokerage
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400">
-            <Link href="/dashboard" className="hover:text-white transition">
+          <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-[var(--ad-muted)]">
+            <Link href="/dashboard" className="hover:text-[var(--ad-text)] transition">
               Dashboard
             </Link>
-            <Link href="/markets" className="hover:text-white transition">
+            <Link href="/markets" className="hover:text-[var(--ad-text)] transition">
               Markets
             </Link>
-            <Link href="/copy-experts" className="hover:text-white transition">
+            <Link href="/copy-experts" className="hover:text-[var(--ad-text)] transition">
               Copy Experts
             </Link>
-            <Link href="/subscriptions" className="hover:text-white transition">
+            <Link href="/subscriptions" className="hover:text-[var(--ad-text)] transition">
               Subscriptions
             </Link>
-            <Link href="/kyc" className="hover:text-white transition">
+            <Link href="/kyc" className="hover:text-[var(--ad-text)] transition">
               KYC
             </Link>
-            <Link href="/settings" className="hover:text-white transition">
+            <Link href="/settings" className="hover:text-[var(--ad-text)] transition">
               Settings
             </Link>
           </div>
 
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-[var(--ad-muted)]">
             © {new Date().getFullYear()} Admerce. All rights reserved.
           </p>
         </div>

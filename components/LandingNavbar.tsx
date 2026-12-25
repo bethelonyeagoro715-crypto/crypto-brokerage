@@ -28,22 +28,19 @@ import {
   Users,
   ArrowDownToLine,
   ArrowUpFromLine,
-  Wallet,
-  ShieldCheck,
-  Settings,
-  User,
   List,
   ArrowRightLeft,
   Activity,
   Globe,
   Calculator,
   BarChart3,
-  Home,
+  User,
+  ShieldCheck,
+  Settings,
   Award,
   BookOpen,
   HelpCircle,
   MessageSquare,
-  CheckCircle2,
   Sliders,
   Landmark,
 } from "lucide-react";
@@ -573,7 +570,8 @@ export default function LandingNavbar() {
             </span>
           </Link>
 
-          <nav className="hidden xl:flex items-center gap-0.5">
+          {/* Shows from lg (1024px) up */}
+          <nav className="hidden lg:flex items-center gap-0.5">
             {TOP_DROPDOWNS.map((menu) => {
               const isOpen = activeMenu === menu.id;
               return (
@@ -606,7 +604,6 @@ export default function LandingNavbar() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {/* Portfolio dropdown */}
           <div
             className="relative hidden lg:block"
             onMouseEnter={() => open("portfolio")}
@@ -627,9 +624,8 @@ export default function LandingNavbar() {
             </button>
           </div>
 
-          {/* Watchlist dropdown */}
           <div
-            className="relative hidden lg:block"
+            className="relative hidden xl:block"
             onMouseEnter={() => open("watchlist")}
           >
             <button
@@ -648,8 +644,7 @@ export default function LandingNavbar() {
             </button>
           </div>
 
-          {/* Search pill */}
-          <div className="relative hidden md:block w-44 2xl:w-52">
+          <div className="relative hidden md:block w-40 xl:w-52">
             <Search
               size={14}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ad-muted)]"
@@ -710,7 +705,7 @@ export default function LandingNavbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="xl:hidden p-2 rounded-xl bg-[var(--ad-hover)] border border-[var(--ad-border)] text-[var(--ad-text)]"
+            className="lg:hidden p-2 rounded-xl bg-[var(--ad-hover)] border border-[var(--ad-border)] text-[var(--ad-text)]"
             aria-label="Toggle navigation"
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
@@ -727,7 +722,7 @@ export default function LandingNavbar() {
             onMouseEnter={() => {
               if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
             }}
-            className="hidden xl:block absolute left-1/2 -translate-x-1/2 top-[68px] w-[min(1120px,calc(100vw-3rem))] z-50"
+            className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-[68px] w-[min(1120px,calc(100vw-3rem))] z-50"
           >
             <div className="rounded-3xl bg-[var(--ad-card-solid)] border border-[var(--ad-border-strong)] shadow-2xl p-6 backdrop-blur-2xl">
               <div className="grid grid-cols-12 gap-6">
@@ -735,7 +730,7 @@ export default function LandingNavbar() {
                   {currentTop.columns.map((col, idx) => (
                     <div
                       key={col.heading}
-                      className={`flex-1 min-w-[200px] space-y-3 ${
+                      className={`flex-1 min-w-[190px] space-y-3 ${
                         idx < currentTop.columns.length - 1
                           ? "pr-5 border-r border-[var(--ad-border)]"
                           : ""
@@ -807,7 +802,7 @@ export default function LandingNavbar() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
-            className="hidden xl:block absolute right-44 top-[68px] w-80 z-50"
+            className="hidden lg:block absolute right-44 top-[68px] w-80 z-50"
           >
             <div className="rounded-3xl bg-[var(--ad-card-solid)] border border-[var(--ad-border-strong)] shadow-2xl p-4 space-y-1.5">
               <p className="px-2 pb-2 text-[11px] font-bold uppercase tracking-widest text-[var(--ad-muted-dim)] border-b border-[var(--ad-border)]">
@@ -887,7 +882,7 @@ export default function LandingNavbar() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
-            className="hidden xl:block absolute right-4 top-[68px] w-64 z-50"
+            className="hidden lg:block absolute right-4 top-[68px] w-64 z-50"
           >
             <div className="rounded-3xl bg-[var(--ad-card-solid)] border border-[var(--ad-border-strong)] shadow-2xl p-4 space-y-1.5">
               {AVATAR_LINKS.map((link) => {
@@ -942,7 +937,7 @@ export default function LandingNavbar() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="xl:hidden overflow-hidden border-t border-[var(--ad-border)] bg-[var(--ad-card-solid)] max-h-[80vh] overflow-y-auto"
+            className="lg:hidden overflow-hidden border-t border-[var(--ad-border)] bg-[var(--ad-card-solid)] max-h-[80vh] overflow-y-auto"
           >
             <div className="p-4 space-y-3">
               {TOP_DROPDOWNS.map((menu) => {
