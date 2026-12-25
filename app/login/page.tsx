@@ -2,142 +2,176 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Mail, Lock, ArrowRight, ShieldCheck } from "lucide-react";
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  AlertTriangle,
+  LogIn,
+  CheckCircle2,
+} from "lucide-react";
+import AuthLayout from "@/components/AuthLayout";
+import { useAuth } from "@/lib/authStore";
 
-export default function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [isRobot, setIsRobot] = useState(false);
+export default function LoginPage() {
+  const router = useRouter();
+  const { loginUser } = useAuth();
+
+  const [email, setEmail] = useState("alex@admerce.app");
+  const [password, setPassword] = useState("Admerce2026!");
+  const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    setTimeout(() => {
+      const res = loginUser(email, password);
+      setLoading(false);
+      if (!res.ok) {
+        setError(res.error || "Invalid credentials.");
+        return;
+      }
+      router.push("/dashboard");
+    }, 450);
+  };
 
   return (
-    <div className="min-h-screen w-full flex bg-[#050505] overflow-hidden relative">
-      
-      {/* Background Ambient Glows (Applies to both sides) */}
-      <div className="absolute top-[-10%] left-[-10%] w-[40vw] h-[40vw] bg-cyan-600/10 rounded-full blur-[150px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[40vw] h-[40vw] bg-purple-600/10 rounded-full blur-[150px] pointer-events-none" />
-
-      {/* LEFT SIDE: Branding & Visuals (Hidden on Mobile) */}
-      <div className="hidden lg:flex w-1/2 flex-col justify-between p-12 relative z-10 border-r border-white/5 bg-white/[0.02] backdrop-blur-3xl">
-        
-        {/* Logo */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-cyan-500/20 border border-cyan-400/50 rounded-xl flex items-center justify-center text-cyan-400 font-bold text-2xl shadow-[0_0_20px_rgba(34,211,238,0.4)]">
-            ₿
-          </div>
-          <h1 className="text-2xl font-bold text-white tracking-wide">CryptoTrade</h1>
-        </div>
-
-        {/* Holographic Visual (CSS generated, no stock photos) */}
-        <div className="flex-1 flex flex-col justify-center items-center relative">
-          <motion.div 
-            animate={{ 
-              rotate: 360,
-              scale: [1, 1.05, 1],
-            }}
-            transition={{ 
-              rotate: { duration: 20, repeat: Infinity, ease: "linear" },
-              scale: { duration: 4, repeat: Infinity, ease: "easeInOut" }
-            }}
-            className="w-64 h-64 rounded-full border border-cyan-500/30 border-t-cyan-400 border-l-purple-500 shadow-[0_0_50px_rgba(34,211,238,0.2)] flex items-center justify-center relative"
-          >
-            <div className="w-48 h-48 rounded-full border border-purple-500/30 border-b-purple-400 border-r-cyan-500 absolute" />
-            <div className="w-32 h-32 rounded-full bg-gradient-to-tr from-cyan-500/10 to-purple-500/10 backdrop-blur-md shadow-[inset_0_0_20px_rgba(34,211,238,0.5)]" />
-          </motion.div>
-          
-          <div className="text-center mt-12 relative z-10">
-            <h2 className="text-3xl font-bold text-white mb-4 tracking-tight">The Future of Trading.</h2>
-            <p className="text-gray-400 max-w-sm mx-auto leading-relaxed">
-              &quot;It&apos;s not how much money you make, but how much money you keep.&quot;
-            </p>
-            <p className="text-cyan-400 text-sm mt-4 font-semibold tracking-widest uppercase">— Robert Kiyosaki</p>
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Sign in to access your Admerce dashboard, portfolio, and yield strategies."
+      badge="Sign In"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="block text-xs font-semibold text-slate-400 mb-1.5">
+            Email Address
+          </label>
+          <div className="relative">
+            <Mail
+              size={15}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setError(null);
+              }}
+              placeholder="you@example.com"
+              className="w-full bg-black/40 border border-white/10 rounded-2xl pl-10 pr-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition"
+            />
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="text-gray-600 text-sm">
-          © 2024 CryptoTrade Terminal. All systems operational.
-        </div>
-      </div>
-
-      {/* RIGHT SIDE: The Glass Login Card */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 relative z-10">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, type: "spring" as const }}
-          className="w-full max-w-md bg-[#111]/60 backdrop-blur-2xl border border-white/10 rounded-3xl p-8 shadow-2xl relative overflow-hidden"
-        >
-          {/* Subtle inner glow */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-1 bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent" />
-
-          <div className="mb-8">
-            <h2 className="text-3xl font-bold text-white mb-2">Welcome Back</h2>
-            <p className="text-gray-400 text-sm">Sign in to access your dashboard.</p>
-          </div>
-
-          <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
-            
-            {/* Email Input */}
-            <div>
-              <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2 block">Email</label>
-              <div className="relative group">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-cyan-400 transition-colors" size={20} />
-                <input 
-                  type="email" 
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="john@example.com" 
-                  className="w-full bg-[#050505]/50 border border-white/10 rounded-xl py-3.5 pl-12 pr-4 text-white placeholder-gray-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all"
-                />
-              </div>
-            </div>
-
-            {/* Password Input */}
-            <div>
-              <div className="flex justify-between items-center mb-2">
-                <label className="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Password</label>
-                <Link href="#" className="text-xs text-cyan-400 hover:text-cyan-300 transition-colors">Forgot password?</Link>
-              </div>
-              <div className="relative group">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-cyan-400 transition-colors" size={20} />
-                <input 
-                  type="password" 
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••" 
-                  className="w-full bg-[#050505]/50 border border-white/10 rounded-xl py-3.5 pl-12 pr-4 text-white placeholder-gray-600 focus:outline-none focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 transition-all"
-                />
-              </div>
-            </div>
-
-            {/* Remember Me */}
-            <div className="flex items-center gap-3 py-1">
-              <div 
-                onClick={() => setIsRobot(!isRobot)}
-                className={`w-5 h-5 rounded border flex items-center justify-center cursor-pointer transition-colors ${isRobot ? 'bg-cyan-500 border-cyan-500' : 'bg-transparent border-white/20 hover:border-white/40'}`}
-              >
-                {isRobot && <ShieldCheck size={14} className="text-black" />}
-              </div>
-              <span className="text-sm text-gray-400 cursor-pointer select-none" onClick={() => setIsRobot(!isRobot)}>
-                I&apos;m not a robot (Secured by reCAPTCHA)
-              </span>
-            </div>
-
-            {/* Submit Button */}
-            <Link href="/" className="block w-full">
-              <button className="w-full py-4 bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-lg rounded-xl transition-all shadow-[0_0_20px_rgba(34,211,238,0.3)] hover:shadow-[0_0_30px_rgba(34,211,238,0.6)] flex items-center justify-center gap-2 group">
-                Sign In
-                <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
-              </button>
+        <div>
+          <div className="flex justify-between items-center mb-1.5">
+            <label className="text-xs font-semibold text-slate-400">
+              Password
+            </label>
+            <Link
+              href="/forgot-password"
+              className="text-xs font-semibold text-cyan-400 hover:underline"
+            >
+              Forgot password?
             </Link>
-          </form>
+          </div>
+          <div className="relative">
+            <Lock
+              size={15}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+            <input
+              type={showPassword ? "text" : "password"}
+              required
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setError(null);
+              }}
+              placeholder="••••••••"
+              className="w-full bg-black/40 border border-white/10 rounded-2xl pl-10 pr-11 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+            >
+              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+        </div>
 
-          <p className="text-center text-gray-500 text-sm mt-8">
-            Don&apos;t have an account? <Link href="#" className="text-white font-semibold hover:text-cyan-400 transition-colors">Sign Up</Link>
+        <label className="flex items-center gap-2.5 cursor-pointer select-none pt-1">
+          <input
+            type="checkbox"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+            className="accent-cyan-400 rounded"
+          />
+          <span className="text-xs text-slate-400">
+            Keep me signed in on this device
+          </span>
+        </label>
+
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex items-center gap-2 text-xs text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3.5 py-2.5"
+          >
+            <AlertTriangle size={15} className="shrink-0" />
+            <span>{error}</span>
+          </motion.div>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full py-3.5 rounded-2xl font-extrabold text-black bg-cyan-400 hover:bg-cyan-300 disabled:opacity-50 shadow-[0_0_22px_rgba(34,211,238,0.35)] transition flex items-center justify-center gap-2 text-sm"
+        >
+          {loading ? (
+            "Signing In..."
+          ) : (
+            <>
+              <LogIn size={16} /> Sign In to Dashboard
+            </>
+          )}
+        </button>
+      </form>
+
+      {/* Demo Credentials Hint */}
+      <div className="p-3.5 rounded-2xl bg-cyan-500/[0.07] border border-cyan-500/20 text-xs text-cyan-200/90 flex items-start gap-2.5">
+        <CheckCircle2 size={15} className="text-cyan-400 shrink-0 mt-0.5" />
+        <div>
+          <p className="font-bold text-cyan-300">Demo Account Ready</p>
+          <p className="mt-0.5 text-slate-300">
+            Email: <span className="font-mono text-white">alex@admerce.app</span>{" "}
+            · Password:{" "}
+            <span className="font-mono text-white">Admerce2026!</span>
           </p>
-        </motion.div>
+        </div>
       </div>
-    </div>
+
+      <p className="text-center text-xs text-slate-400">
+        Don&apos;t have an account?{" "}
+        <Link
+          href="/signup"
+          className="font-bold text-cyan-400 hover:underline inline-flex items-center gap-1"
+        >
+          Create Account <ArrowRight size={12} />
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }

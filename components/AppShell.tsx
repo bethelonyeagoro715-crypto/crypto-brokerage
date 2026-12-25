@@ -2,7 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -31,6 +31,7 @@ import {
   Home,
 } from "lucide-react";
 import { useLedger } from "@/lib/ledgerStore";
+import { useAuth } from "@/lib/authStore";
 import OnboardingModal from "@/components/OnboardingModal";
 
 type SubItem = { label: string; href: string };
@@ -41,6 +42,15 @@ type NavItem = {
   children?: SubItem[];
   matchPaths?: string[];
 };
+
+const PUBLIC_PATHS = [
+  "/",
+  "/login",
+  "/signup",
+  "/verify-otp",
+  "/forgot-password",
+  "/reset-password",
+];
 
 const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
@@ -221,6 +231,12 @@ function subscribeAccount(cb: () => void): () => void {
 }
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { theme, setTheme } = useTheme();
+  const { ledger } = useLedger();
+  const { auth, logoutUser } = useAuth();
+
   const [expanded, setExpanded] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOverrides, setMenuOverrides] = useState<Record<string, boolean>>(
@@ -228,10 +244,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   );
   const [notifOpen, setNotifOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
-
-  const pathname = usePathname();
-  const { theme, setTheme } = useTheme();
-  const { ledger } = useLedger();
 
   const account = useSyncExternalStore(
     subscribeAccount,
@@ -245,8 +257,25 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     () => false
   );
 
+  // Bypass sidebar/topbar/onboarding on landing & auth screens
+  const isPublicRoute = PUBLIC_PATHS.some((p) =>
+    p === "/" ? pathname === "/" : pathname === p || pathname.startsWith(`${p}/`)
+  );
+
+  if (isPublicRoute) {
+    return <>{children}</>;
+  }
+
   const showLabels = expanded || mobileOpen;
-  const initialLetter = (account.displayName || "A").slice(0, 1).toUpperCase();
+  const displayName = auth.user?.name || account.displayName;
+  const displayEmail = auth.user?.email || account.email;
+  const initialLetter = (displayName || "A").slice(0, 1).toUpperCase();
+
+  const handleLogout = () => {
+    logoutUser();
+    setUserOpen(false);
+    router.push("/login");
+  };
 
   const isPathActive = (item: NavItem): boolean => {
     if (item.matchPaths?.length) {
@@ -485,10 +514,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-slate-400 hover:text-cyan-300 hover:bg-white/5 transition-colors"
             >
               <Home size={18} className="shrink-0" />
-              {showLabels && <span className="whitespace-nowrap">Landing Page</span>}
+              {showLabels && (
+                <span className="whitespace-nowrap">Landing Page</span>
+              )}
             </Link>
             <button
               type="button"
+              onClick={handleLogout}
               title="Logout"
               className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
             >
@@ -655,10 +687,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   >
                     <div className="px-3.5 py-2.5 border-b border-white/5">
                       <p className="font-semibold text-white truncate">
-                        {account.displayName}
+                        {displayName}
                       </p>
                       <p className="text-xs text-slate-400 truncate">
-                        {account.email}
+                        {displayEmail}
                       </p>
                     </div>
                     <Link
@@ -699,6 +731,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     <div className="border-t border-white/5 mt-1 pt-1">
                       <button
                         type="button"
+                        onClick={handleLogout}
                         className="w-full flex items-center gap-2.5 px-3.5 py-2 text-rose-400 hover:bg-rose-500/10"
                       >
                         <LogOut size={15} /> Logout
