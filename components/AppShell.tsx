@@ -28,7 +28,10 @@ import {
   ChevronDown,
   LogOut,
   Sparkles,
+  Home,
 } from "lucide-react";
+import { useLedger } from "@/lib/ledgerStore";
+import OnboardingModal from "@/components/OnboardingModal";
 
 type SubItem = { label: string; href: string };
 type NavItem = {
@@ -36,14 +39,20 @@ type NavItem = {
   href?: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
   children?: SubItem[];
+  matchPaths?: string[];
 };
 
 const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Main Menu",
     items: [
-      { label: "Dashboard", href: "/", icon: LayoutGrid },
-      { label: "KYC", href: "/kyc", icon: ShieldCheck },
+      {
+        label: "Dashboard",
+        href: "/dashboard",
+        icon: LayoutGrid,
+        matchPaths: ["/dashboard"],
+      },
+      { label: "KYC", href: "/kyc", icon: ShieldCheck, matchPaths: ["/kyc"] },
     ],
   },
   {
@@ -52,6 +61,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       {
         label: "Deposits",
         icon: ArrowDownToLine,
+        matchPaths: ["/wallet/deposit", "/wallet/deposits"],
         children: [
           { label: "Deposit History", href: "/wallet/deposits" },
           { label: "New Deposit", href: "/wallet/deposit" },
@@ -63,25 +73,59 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       {
         label: "Withdrawals",
         icon: ArrowUpFromLine,
+        matchPaths: ["/wallet/withdraw", "/wallet/withdrawals"],
         children: [
           { label: "Withdrawal History", href: "/wallet/withdrawals" },
           { label: "New Withdrawal", href: "/wallet/withdraw" },
           { label: "Pending Withdrawals", href: "/wallet/withdrawals/pending" },
-          { label: "Approved Withdrawals", href: "/wallet/withdrawals/approved" },
+          {
+            label: "Approved Withdrawals",
+            href: "/wallet/withdrawals/approved",
+          },
           { label: "Failed Withdrawals", href: "/wallet/withdrawals/failed" },
         ],
       },
-      { label: "Funds Log", href: "/wallet/logs", icon: List },
-      { label: "Transactions", href: "/transactions", icon: ArrowRightLeft },
-      { label: "Referrals", href: "/referrals", icon: Users },
+      {
+        label: "Funds Log",
+        href: "/wallet/logs",
+        icon: List,
+        matchPaths: ["/wallet/logs"],
+      },
+      {
+        label: "Transactions",
+        href: "/transactions",
+        icon: ArrowRightLeft,
+        matchPaths: ["/transactions"],
+      },
+      {
+        label: "Referrals",
+        href: "/referrals",
+        icon: Users,
+        matchPaths: ["/referrals"],
+      },
     ],
   },
   {
     title: "Trading",
     items: [
-      { label: "Copy Experts", href: "/copy-experts", icon: Copy },
-      { label: "Markets", href: "/markets", icon: CandlestickChart },
-      { label: "Trading History", href: "/trading-history", icon: History },
+      {
+        label: "Copy Experts",
+        href: "/copy-experts",
+        icon: Copy,
+        matchPaths: ["/copy-experts"],
+      },
+      {
+        label: "Markets",
+        href: "/markets",
+        icon: CandlestickChart,
+        matchPaths: ["/markets"],
+      },
+      {
+        label: "Trading History",
+        href: "/trading-history",
+        icon: History,
+        matchPaths: ["/trading-history"],
+      },
     ],
   },
   {
@@ -90,6 +134,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       {
         label: "Subscriptions",
         icon: TrendingUp,
+        matchPaths: ["/subscriptions"],
         children: [
           { label: "Subscriptions History", href: "/subscriptions" },
           { label: "New Subscription", href: "/subscriptions/new" },
@@ -102,23 +147,98 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Account",
     items: [
-      { label: "Profile", href: "/profile", icon: User },
-      { label: "Settings", href: "/settings", icon: Settings },
+      {
+        label: "Profile",
+        href: "/profile",
+        icon: User,
+        matchPaths: ["/profile"],
+      },
+      {
+        label: "Settings",
+        href: "/settings",
+        icon: Settings,
+        matchPaths: ["/settings"],
+      },
     ],
   },
 ];
 
+interface AccountSnapshot {
+  displayName: string;
+  email: string;
+}
+
+const ACCOUNT_KEY = "admerce_settings_v1";
+const ACCOUNT_EVENT = "admerce-settings";
+const defaultAccount: AccountSnapshot = {
+  displayName: "Alex Trader",
+  email: "alex@admerce.app",
+};
+
+let cachedAccountRaw: string | null = null;
+let cachedAccount: AccountSnapshot = defaultAccount;
+
+function getAccountSnapshot(): AccountSnapshot {
+  if (typeof window === "undefined") return defaultAccount;
+  try {
+    const raw = window.localStorage.getItem(ACCOUNT_KEY);
+    if (raw !== cachedAccountRaw) {
+      cachedAccountRaw = raw;
+      if (!raw) {
+        cachedAccount = defaultAccount;
+      } else {
+        const parsed = JSON.parse(raw) as Partial<AccountSnapshot>;
+        cachedAccount = {
+          displayName:
+            typeof parsed.displayName === "string" && parsed.displayName.trim()
+              ? parsed.displayName
+              : defaultAccount.displayName,
+          email:
+            typeof parsed.email === "string" && parsed.email.trim()
+              ? parsed.email
+              : defaultAccount.email,
+        };
+      }
+    }
+    return cachedAccount;
+  } catch {
+    return defaultAccount;
+  }
+}
+
+function getAccountServerSnapshot(): AccountSnapshot {
+  return defaultAccount;
+}
+
+function subscribeAccount(cb: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("storage", cb);
+  window.addEventListener(ACCOUNT_EVENT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(ACCOUNT_EVENT, cb);
+  };
+}
+
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const [expanded, setExpanded] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({
-    Deposits: true,
-  });
+  const [menuOverrides, setMenuOverrides] = useState<Record<string, boolean>>(
+    {}
+  );
   const [notifOpen, setNotifOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
 
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
+  const { ledger } = useLedger();
+
+  const account = useSyncExternalStore(
+    subscribeAccount,
+    getAccountSnapshot,
+    getAccountServerSnapshot
+  );
+
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -126,23 +246,53 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   const showLabels = expanded || mobileOpen;
+  const initialLetter = (account.displayName || "A").slice(0, 1).toUpperCase();
+
+  const isPathActive = (item: NavItem): boolean => {
+    if (item.matchPaths?.length) {
+      return item.matchPaths.some((p) =>
+        p === "/"
+          ? pathname === "/"
+          : pathname === p || pathname.startsWith(`${p}/`)
+      );
+    }
+    if (!item.href) return false;
+    return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  };
+
+  const isChildRouteActive = (item: NavItem): boolean => {
+    if (!item.children?.length) return false;
+    if (item.matchPaths?.length) {
+      return item.matchPaths.some(
+        (p) => pathname === p || pathname.startsWith(`${p}/`)
+      );
+    }
+    return item.children.some(
+      (c) => pathname === c.href || pathname.startsWith(`${c.href}/`)
+    );
+  };
+
+  const isMenuOpen = (item: NavItem): boolean => {
+    const override = menuOverrides[item.label];
+    if (typeof override === "boolean") return override;
+    return isChildRouteActive(item);
+  };
 
   const handleParentClick = (item: NavItem) => {
     if (!item.children) return;
     if (!expanded && !mobileOpen) {
       setExpanded(true);
-      setOpenMenus((prev) => ({ ...prev, [item.label]: true }));
-    } else {
-      setOpenMenus((prev) => ({
-        ...prev,
-        [item.label]: !prev[item.label],
-      }));
+      setMenuOverrides((prev) => ({ ...prev, [item.label]: true }));
+      return;
     }
+    const currentlyOpen = isMenuOpen(item);
+    setMenuOverrides((prev) => ({ ...prev, [item.label]: !currentlyOpen }));
   };
 
   return (
     <div className="min-h-screen bg-[#0a0d14] text-slate-100 flex font-sans">
-      {/* Sidebar */}
+      <OnboardingModal />
+
       <motion.aside
         animate={{ width: mobileOpen ? 264 : expanded ? 264 : 76 }}
         transition={{ type: "spring", stiffness: 320, damping: 32 }}
@@ -150,7 +300,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >
-        {/* Brand / Tap to Expand */}
         <button
           type="button"
           onClick={() => {
@@ -183,7 +332,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </AnimatePresence>
         </button>
 
-        {/* Nav */}
         <nav className="flex-1 overflow-y-auto py-4 px-2.5 space-y-5">
           {NAV_GROUPS.map((group) => (
             <div key={group.title}>
@@ -199,16 +347,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 {group.items.map((item) => {
                   const Icon = item.icon;
                   const isParent = Boolean(item.children?.length);
-                  const isOpen = Boolean(openMenus[item.label]);
-                  const isChildActive = item.children?.some(
-                    (c) => pathname === c.href
-                  );
-                  const isDirectActive =
-                    item.href &&
-                    (pathname === item.href ||
-                      (item.href !== "/" && pathname.startsWith(item.href)));
 
                   if (isParent) {
+                    const open = isMenuOpen(item);
+                    const parentActive = isChildRouteActive(item);
+
                     return (
                       <div key={item.label} className="relative">
                         <button
@@ -216,7 +359,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                           onClick={() => handleParentClick(item)}
                           title={item.label}
                           className={`w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors ${
-                            isChildActive
+                            parentActive
                               ? "bg-cyan-500/10 text-cyan-400 border border-cyan-500/20"
                               : "text-slate-400 hover:text-white hover:bg-white/5"
                           }`}
@@ -239,16 +382,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
                           {showLabels && (
                             <motion.span
-                              animate={{ rotate: isOpen ? 180 : 0 }}
+                              animate={{ rotate: open ? 180 : 0 }}
                               transition={{ duration: 0.2 }}
                             >
-                              <ChevronDown size={15} className="text-slate-400" />
+                              <ChevronDown
+                                size={15}
+                                className="text-slate-400"
+                              />
                             </motion.span>
                           )}
                         </button>
 
                         <AnimatePresence initial={false}>
-                          {showLabels && isOpen && (
+                          {showLabels && open && (
                             <motion.div
                               initial={{ height: 0, opacity: 0 }}
                               animate={{ height: "auto", opacity: 1 }}
@@ -259,7 +405,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                               <span className="absolute left-[21px] top-1 bottom-2 w-px bg-white/10" />
 
                               {item.children!.map((child) => {
-                                const childActive = pathname === child.href;
+                                const childActive =
+                                  child.href === "/subscriptions"
+                                    ? pathname === "/subscriptions"
+                                    : child.href === "/wallet/deposits"
+                                    ? pathname === "/wallet/deposits"
+                                    : child.href === "/wallet/withdrawals"
+                                    ? pathname === "/wallet/withdrawals"
+                                    : pathname === child.href;
+
                                 return (
                                   <Link
                                     key={child.href}
@@ -273,7 +427,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                                   >
                                     <span
                                       className={`w-1.5 h-1.5 rounded-full ring-2 ring-[#0d111a] ${
-                                        childActive ? "bg-cyan-400" : "bg-white/25"
+                                        childActive
+                                          ? "bg-cyan-400"
+                                          : "bg-white/25"
                                       }`}
                                     />
                                     <span className="whitespace-nowrap">
@@ -289,14 +445,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     );
                   }
 
+                  const active = isPathActive(item);
+
                   return (
                     <Link
                       key={item.label}
-                      href={item.href || "/"}
+                      href={item.href || "/dashboard"}
                       onClick={() => setMobileOpen(false)}
                       title={item.label}
                       className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors ${
-                        isDirectActive
+                        active
                           ? "bg-cyan-500/10 text-cyan-400 border border-cyan-500/20"
                           : "text-slate-400 hover:text-white hover:bg-white/5"
                       }`}
@@ -320,9 +478,26 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           ))}
+
+          <div className="pt-2 border-t border-white/5 space-y-1">
+            <Link
+              href="/"
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-slate-400 hover:text-cyan-300 hover:bg-white/5 transition-colors"
+            >
+              <Home size={18} className="shrink-0" />
+              {showLabels && <span className="whitespace-nowrap">Landing Page</span>}
+            </Link>
+            <button
+              type="button"
+              title="Logout"
+              className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+            >
+              <LogOut size={18} className="shrink-0" />
+              {showLabels && <span className="whitespace-nowrap">Logout</span>}
+            </button>
+          </div>
         </nav>
 
-        {/* Account footer */}
         <AnimatePresence>
           {showLabels && (
             <motion.div
@@ -334,7 +509,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <div className="w-10 h-10 mx-auto rounded-full bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400 font-bold text-sm mb-2">
                 $
               </div>
-              <p className="text-sm font-bold text-white">$12,450.75</p>
+              <p className="text-sm font-bold text-white">
+                $
+                {ledger.walletBalance.toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </p>
               <p className="text-[11px] text-slate-400 mt-0.5">
                 Real Account - AD-9241254
               </p>
@@ -343,7 +524,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </AnimatePresence>
       </motion.aside>
 
-      {/* Mobile backdrop */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -356,13 +536,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         )}
       </AnimatePresence>
 
-      {/* Main Area */}
       <motion.div
         animate={{ paddingLeft: expanded ? 264 : 76 }}
         transition={{ type: "spring", stiffness: 320, damping: 32 }}
         className="flex-1 min-w-0 flex flex-col max-md:!pl-0 min-h-screen"
       >
-        {/* Topbar */}
         <header className="sticky top-0 z-20 h-16 bg-[#0a0d14]/85 backdrop-blur-2xl border-b border-white/5 px-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 flex-1 min-w-0">
             <button
@@ -405,7 +583,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               )}
             </button>
 
-            {/* Bell */}
             <div className="relative">
               <button
                 onClick={() => {
@@ -451,7 +628,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               </AnimatePresence>
             </div>
 
-            {/* Avatar */}
             <div className="relative">
               <button
                 onClick={() => {
@@ -461,9 +637,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 className="flex items-center gap-1.5 p-1 rounded-full hover:bg-white/5 transition-colors"
               >
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-xs font-bold text-black">
-                  A
+                  {initialLetter}
                 </div>
-                <ChevronDown size={14} className="text-slate-400 hidden sm:block" />
+                <ChevronDown
+                  size={14}
+                  className="text-slate-400 hidden sm:block"
+                />
               </button>
 
               <AnimatePresence>
@@ -475,8 +654,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     className="absolute right-0 mt-2 w-56 bg-[#11141d] border border-white/10 rounded-2xl shadow-2xl py-2 z-50 text-sm"
                   >
                     <div className="px-3.5 py-2.5 border-b border-white/5">
-                      <p className="font-semibold text-white">Alex Trader</p>
-                      <p className="text-xs text-slate-400">alex@admerce.app</p>
+                      <p className="font-semibold text-white truncate">
+                        {account.displayName}
+                      </p>
+                      <p className="text-xs text-slate-400 truncate">
+                        {account.email}
+                      </p>
                     </div>
                     <Link
                       href="/profile"
@@ -531,7 +714,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </motion.div>
 
-      {/* Floating Chat */}
       <motion.button
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.96 }}

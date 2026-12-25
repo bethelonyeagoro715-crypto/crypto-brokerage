@@ -1,175 +1,517 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Shield, BarChart2, TrendingUp, ArrowUpCircle, Wallet, ShieldCheck, X, ArrowRight, Check } from "lucide-react";
+import {
+  X,
+  ShieldCheck,
+  BarChart2,
+  TrendingUp,
+  ArrowUpDown,
+  CreditCard,
+  SquarePlus,
+  ArrowRight,
+  ArrowLeft,
+  Check,
+} from "lucide-react";
 
-const riskOptions = [
-  { id: "conservative", title: "Conservative", desc: "Low risk, steady returns. Prioritizes safety.", icon: Shield, color: "text-green-400", bg: "bg-green-500/10", border: "border-green-500/50" },
-  { id: "balanced", title: "Balanced", desc: "Moderate risk, balanced growth potential.", icon: BarChart2, color: "text-cyan-400", bg: "bg-cyan-500/10", border: "border-cyan-500/50" },
-  { id: "aggressive", title: "Aggressive", desc: "High risk, maximum growth targeting.", icon: TrendingUp, color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/50" },
+export type RiskProfile = "conservative" | "balanced" | "growth";
+export type InvestmentGoal = "long_term" | "medium_term" | "short_term";
+
+export interface OnboardingState {
+  riskProfile: RiskProfile | "";
+  investmentGoal: InvestmentGoal | "";
+  completed: boolean;
+  completedAt: string;
+}
+
+const STORAGE_KEY = "admerce_onboarding_v1";
+const EVENT_NAME = "admerce-onboarding";
+const OPEN_EVENT = "admerce-open-onboarding";
+
+const defaultOnboarding: OnboardingState = {
+  riskProfile: "",
+  investmentGoal: "",
+  completed: false,
+  completedAt: "",
+};
+
+function normalizeOnboarding(
+  raw: Partial<OnboardingState> | null
+): OnboardingState {
+  if (!raw) return defaultOnboarding;
+  const rp =
+    raw.riskProfile === "conservative" ||
+    raw.riskProfile === "balanced" ||
+    raw.riskProfile === "growth"
+      ? raw.riskProfile
+      : "";
+  const ig =
+    raw.investmentGoal === "long_term" ||
+    raw.investmentGoal === "medium_term" ||
+    raw.investmentGoal === "short_term"
+      ? raw.investmentGoal
+      : "";
+
+  return {
+    riskProfile: rp,
+    investmentGoal: ig,
+    completed: Boolean(raw.completed && rp && ig),
+    completedAt:
+      typeof raw.completedAt === "string" ? raw.completedAt : "",
+  };
+}
+
+let cachedRaw: string | null = null;
+let cachedState: OnboardingState = defaultOnboarding;
+
+function getSnapshot(): OnboardingState {
+  if (typeof window === "undefined") return defaultOnboarding;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw !== cachedRaw) {
+      cachedRaw = raw;
+      cachedState = raw
+        ? normalizeOnboarding(JSON.parse(raw) as Partial<OnboardingState>)
+        : defaultOnboarding;
+    }
+    return cachedState;
+  } catch {
+    return defaultOnboarding;
+  }
+}
+
+function getServerSnapshot(): OnboardingState {
+  return defaultOnboarding;
+}
+
+function subscribe(cb: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("storage", cb);
+  window.addEventListener(EVENT_NAME, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(EVENT_NAME, cb);
+  };
+}
+
+export function saveOnboarding(next: OnboardingState): void {
+  if (typeof window === "undefined") return;
+  cachedRaw = JSON.stringify(next);
+  cachedState = next;
+  window.localStorage.setItem(STORAGE_KEY, cachedRaw);
+  window.dispatchEvent(new Event(EVENT_NAME));
+}
+
+export function resetOnboarding(): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.removeItem(STORAGE_KEY);
+  cachedRaw = null;
+  cachedState = defaultOnboarding;
+  window.dispatchEvent(new Event(EVENT_NAME));
+}
+
+export function openOnboarding(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event(OPEN_EVENT));
+}
+
+const RISK_OPTIONS: {
+  value: RiskProfile;
+  title: string;
+  desc: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+  iconBox: string;
+  iconColor: string;
+  selectedCard: string;
+  checkColor: string;
+}[] = [
+  {
+    value: "conservative",
+    title: "Conservative",
+    desc: "Low risk, steady returns. Prioritizes safety.",
+    icon: ShieldCheck,
+    iconBox: "bg-emerald-500/15 border border-emerald-500/20",
+    iconColor: "text-emerald-400",
+    selectedCard: "border-emerald-500/50 bg-emerald-500/[0.06]",
+    checkColor: "text-emerald-400",
+  },
+  {
+    value: "balanced",
+    title: "Balanced",
+    desc: "Moderate risk, balanced growth potential.",
+    icon: BarChart2,
+    iconBox: "bg-blue-500/15 border border-blue-500/20",
+    iconColor: "text-blue-400",
+    selectedCard: "border-blue-500/50 bg-blue-500/[0.06]",
+    checkColor: "text-blue-400",
+  },
+  {
+    value: "growth",
+    title: "Aggressive",
+    desc: "High risk, maximum growth targeting.",
+    icon: TrendingUp,
+    iconBox: "bg-rose-500/15 border border-rose-500/20",
+    iconColor: "text-rose-400",
+    selectedCard: "border-rose-500/50 bg-rose-500/[0.06]",
+    checkColor: "text-rose-400",
+  },
 ];
 
-const goalOptions = [
-  { id: "grow", title: "Grow Wealth", desc: "Long-term capital appreciation.", icon: ArrowUpCircle, color: "text-purple-400", bg: "bg-purple-500/10", border: "border-purple-500/50" },
-  { id: "income", title: "Monthly Income", desc: "Regular payouts and dividends.", icon: Wallet, color: "text-green-400", bg: "bg-green-500/10", border: "border-green-500/50" },
-  { id: "preserve", title: "Capital Preservation", desc: "Protect principal with low risk.", icon: ShieldCheck, color: "text-yellow-400", bg: "bg-yellow-500/10", border: "border-yellow-500/50" },
+const GOAL_OPTIONS: {
+  value: InvestmentGoal;
+  title: string;
+  desc: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
+  iconBox: string;
+  iconColor: string;
+  titleColor: string;
+  selectedCard: string;
+  checkColor: string;
+}[] = [
+  {
+    value: "long_term",
+    title: "Grow Wealth",
+    desc: "Long-term capital appreciation.",
+    icon: ArrowUpDown,
+    iconBox: "bg-violet-500/20 border border-violet-500/25",
+    iconColor: "text-violet-400",
+    titleColor: "text-violet-400",
+    selectedCard: "border-violet-500/50 bg-violet-500/[0.06]",
+    checkColor: "text-violet-400",
+  },
+  {
+    value: "medium_term",
+    title: "Monthly Income",
+    desc: "Regular payouts and dividends.",
+    icon: CreditCard,
+    iconBox: "bg-emerald-500/20 border border-emerald-500/25",
+    iconColor: "text-emerald-400",
+    titleColor: "text-emerald-400",
+    selectedCard: "border-emerald-500/50 bg-emerald-500/[0.06]",
+    checkColor: "text-emerald-400",
+  },
+  {
+    value: "short_term",
+    title: "Capital Preservation",
+    desc: "Protect principal with low risk.",
+    icon: SquarePlus,
+    iconBox: "bg-amber-500/20 border border-amber-500/25",
+    iconColor: "text-amber-400",
+    titleColor: "text-amber-400",
+    selectedCard: "border-amber-500/50 bg-amber-500/[0.06]",
+    checkColor: "text-amber-400",
+  },
 ];
 
-export default function OnboardingModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const [step, setStep] = useState(1);
-  const [selectedRisk, setSelectedRisk] = useState<string | null>(null);
-  const [selectedGoal, setSelectedGoal] = useState<string | null>(null);
+export default function OnboardingModal() {
+  const onboarding = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot
+  );
 
-  if (!isOpen) return null;
+  const [step, setStep] = useState<1 | 2>(1);
+  const [riskProfile, setRiskProfile] = useState<RiskProfile | "">(
+    onboarding.riskProfile
+  );
+  const [investmentGoal, setInvestmentGoal] = useState<InvestmentGoal | "">(
+    onboarding.investmentGoal
+  );
+  const [dismissed, setDismissed] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleNext = () => {
-    if (step === 1 && selectedRisk) setStep(2);
+  useEffect(() => {
+    const handleOpen = () => {
+      setRiskProfile(onboarding.riskProfile);
+      setInvestmentGoal(onboarding.investmentGoal);
+      setStep(onboarding.riskProfile ? 2 : 1);
+      setError(null);
+      setDismissed(false);
+      setManualOpen(true);
+    };
+    window.addEventListener(OPEN_EVENT, handleOpen);
+    return () => window.removeEventListener(OPEN_EVENT, handleOpen);
+  }, [onboarding.riskProfile, onboarding.investmentGoal]);
+
+  const isIncomplete =
+    !onboarding.completed ||
+    !onboarding.riskProfile ||
+    !onboarding.investmentGoal;
+
+  const isOpen = manualOpen || (isIncomplete && !dismissed);
+
+  const handleClose = () => {
+    setDismissed(true);
+    setManualOpen(false);
   };
 
-  const handleFinish = () => {
-    // In a real app, you would save this to the database here
-    console.log("User Profile:", { risk: selectedRisk, goal: selectedGoal });
-    onClose();
+  const handleNext = () => {
+    setError(null);
+    if (step === 1) {
+      if (!riskProfile) {
+        setError("Select a risk profile to continue.");
+        return;
+      }
+      setStep(2);
+      return;
+    }
+    if (!investmentGoal) {
+      setError("Select an investment goal to finish setup.");
+      return;
+    }
+    if (!riskProfile) return;
+
+    saveOnboarding({
+      riskProfile,
+      investmentGoal,
+      completed: true,
+      completedAt: new Date().toLocaleString(),
+    });
+
+    setManualOpen(false);
+    setDismissed(true);
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="w-full max-w-4xl bg-[#0a0a0a]/90 backdrop-blur-3xl border border-white/10 rounded-3xl overflow-hidden shadow-2xl relative"
-      >
-        
-        {/* Header */}
-        <div className="p-8 pb-6 border-b border-white/5 relative">
-          <button onClick={onClose} className="absolute top-8 right-8 p-2 text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-all">
-            <X size={20} />
-          </button>
-          <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">Welcome to CryptoTrade</h1>
-          <p className="text-gray-400">Let&apos;s personalize your investment experience.</p>
-        </div>
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[60] bg-[#0a0d14]/90 backdrop-blur-xl flex items-center justify-center p-4"
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+            transition={{ type: "spring", stiffness: 320, damping: 30 }}
+            className="relative w-full max-w-2xl bg-[#161b26] border border-white/10 rounded-3xl shadow-2xl overflow-hidden"
+          >
+            {/* Ambient Glow */}
+            <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 bg-violet-600/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
-        {/* Progress Bar */}
-        <div className="px-8 pt-6">
-          <div className="flex justify-between text-xs font-bold tracking-widest uppercase mb-2">
-            <span className={step >= 1 ? "text-cyan-400" : "text-gray-600"}>Risk Profile</span>
-            <span className={step >= 2 ? "text-cyan-400" : "text-gray-600"}>Investment Goal</span>
-          </div>
-          <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
-            <motion.div 
-              className="h-full bg-gradient-to-r from-cyan-500 to-purple-500"
-              initial={{ width: "50%" }}
-              animate={{ width: step === 1 ? "50%" : "100%" }}
-              transition={{ duration: 0.4, ease: "easeInOut" }}
-            />
-          </div>
-        </div>
+            {/* Header */}
+            <div className="relative px-6 md:px-8 pt-7 pb-4 flex items-start justify-between z-10">
+              <div>
+                <h2 className="text-xl md:text-2xl font-bold text-white tracking-tight">
+                  Welcome to Admerce
+                </h2>
+                <p className="text-xs md:text-sm text-slate-400 mt-1.5">
+                  Let&apos;s personalize your investment experience.
+                </p>
+              </div>
 
-        {/* Content Area */}
-        <div className="p-8 min-h-[350px]">
-          <AnimatePresence mode="wait">
-            {step === 1 && (
-              <motion.div 
-                key="step1"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                className="grid grid-cols-1 md:grid-cols-3 gap-4"
+              <button
+                type="button"
+                onClick={handleClose}
+                className="p-2 -mr-2 text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-colors"
+                aria-label="Close onboarding"
               >
-                {riskOptions.map((opt) => {
-                  const Icon = opt.icon;
-                  const isSelected = selectedRisk === opt.id;
-                  return (
-                    <div 
-                      key={opt.id}
-                      onClick={() => setSelectedRisk(opt.id)}
-                      className={`cursor-pointer p-6 rounded-2xl border transition-all duration-300 flex flex-col items-center text-center ${
-                        isSelected ? `bg-white/5 ${opt.border} shadow-[0_0_30px_rgba(255,255,255,0.05)]` : "bg-[#111]/50 border-white/5 hover:border-white/20 hover:bg-white/5"
-                      }`}
-                    >
-                      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 transition-colors ${isSelected ? opt.bg : "bg-white/5"}`}>
-                        <Icon size={28} className={isSelected ? opt.color : "text-gray-400"} />
-                      </div>
-                      <h3 className={`text-lg font-bold mb-2 ${isSelected ? opt.color : "text-white"}`}>{opt.title}</h3>
-                      <p className="text-sm text-gray-400 leading-relaxed">{opt.desc}</p>
-                    </div>
-                  );
-                })}
-              </motion.div>
-            )}
+                <X size={18} />
+              </button>
+            </div>
 
-            {step === 2 && (
-              <motion.div 
-                key="step2"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                className="grid grid-cols-1 md:grid-cols-3 gap-4"
+            {/* Progress Bar */}
+            <div className="px-6 md:px-8 mt-2 mb-6">
+              <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+                <motion.div
+                  animate={{ width: step === 1 ? "50%" : "100%" }}
+                  transition={{ duration: 0.35 }}
+                  className="h-full bg-gradient-to-r from-violet-500 via-cyan-400 to-cyan-400 rounded-full"
+                />
+              </div>
+              <div className="flex justify-between mt-2 text-[10px] font-bold uppercase tracking-widest">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setStep(1);
+                  }}
+                  className={
+                    step === 1
+                      ? "text-violet-400"
+                      : "text-slate-500 hover:text-slate-300"
+                  }
+                >
+                  Risk Profile
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (riskProfile) {
+                      setError(null);
+                      setStep(2);
+                    }
+                  }}
+                  className={
+                    step === 2
+                      ? "text-violet-400"
+                      : "text-slate-500 hover:text-slate-300"
+                  }
+                >
+                  Investment Goal
+                </button>
+              </div>
+            </div>
+
+            {/* Steps */}
+            <div className="px-6 md:px-8 pb-6">
+              <AnimatePresence mode="wait">
+                {step === 1 ? (
+                  <motion.div
+                    key="step-1"
+                    initial={{ opacity: 0, x: 12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -12 }}
+                    transition={{ duration: 0.2 }}
+                    className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4"
+                  >
+                    {RISK_OPTIONS.map((opt) => {
+                      const Icon = opt.icon;
+                      const selected = riskProfile === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => {
+                            setRiskProfile(opt.value);
+                            setError(null);
+                          }}
+                          className={`relative min-h-[250px] p-6 rounded-2xl border transition-all flex flex-col items-center text-center group ${
+                            selected
+                              ? opt.selectedCard
+                              : "bg-white/[0.02] border-white/5 hover:bg-white/[0.05] hover:border-white/15"
+                          }`}
+                        >
+                          <div
+                            className={`w-14 h-14 rounded-2xl ${opt.iconBox} flex items-center justify-center mb-5 group-hover:scale-105 transition-transform`}
+                          >
+                            <Icon size={26} className={opt.iconColor} />
+                          </div>
+
+                          <h4 className="text-lg font-bold text-white">
+                            {opt.title}
+                          </h4>
+                          <p className="text-xs text-slate-400 mt-2 leading-relaxed max-w-[180px]">
+                            {opt.desc}
+                          </p>
+
+                          <div
+                            className={`mt-auto pt-4 transition-all ${
+                              selected
+                                ? "opacity-100 scale-100"
+                                : "opacity-0 scale-50"
+                            } ${opt.checkColor}`}
+                          >
+                            <Check size={22} strokeWidth={3} />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="step-2"
+                    initial={{ opacity: 0, x: 12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -12 }}
+                    transition={{ duration: 0.2 }}
+                    className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4"
+                  >
+                    {GOAL_OPTIONS.map((opt) => {
+                      const Icon = opt.icon;
+                      const selected = investmentGoal === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => {
+                            setInvestmentGoal(opt.value);
+                            setError(null);
+                          }}
+                          className={`relative min-h-[290px] p-6 rounded-2xl border transition-all flex flex-col items-center text-center group ${
+                            selected
+                              ? opt.selectedCard
+                              : "bg-white/[0.02] border-white/5 hover:bg-white/[0.05] hover:border-white/15"
+                          }`}
+                        >
+                          <div
+                            className={`w-14 h-14 rounded-2xl ${opt.iconBox} flex items-center justify-center mb-6 group-hover:scale-105 transition-transform`}
+                          >
+                            <Icon size={26} className={opt.iconColor} />
+                          </div>
+
+                          <h4 className={`text-lg font-bold ${opt.titleColor}`}>
+                            {opt.title}
+                          </h4>
+                          <p className="text-xs text-slate-400 mt-2.5 leading-relaxed max-w-[180px]">
+                            {opt.desc}
+                          </p>
+
+                          <div
+                            className={`mt-auto pt-4 transition-all ${
+                              selected
+                                ? "opacity-100 scale-100"
+                                : "opacity-0 scale-50"
+                            } ${opt.checkColor}`}
+                          >
+                            <Check size={22} strokeWidth={3} />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {error && (
+                <p className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3.5 py-2.5 mt-4">
+                  {error}
+                </p>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="px-6 md:px-8 pb-7 pt-1 flex items-center justify-between gap-3">
+              {step === 2 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setStep(1);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-3 text-sm font-bold text-slate-400 hover:text-white transition-colors"
+                >
+                  Back
+                </button>
+              ) : (
+                <div />
+              )}
+
+              <button
+                type="button"
+                onClick={handleNext}
+                disabled={step === 1 ? !riskProfile : !investmentGoal}
+                className="inline-flex items-center gap-2 px-7 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm shadow-xl shadow-indigo-600/25 disabled:opacity-45 disabled:cursor-not-allowed transition-all"
               >
-                {goalOptions.map((opt) => {
-                  const Icon = opt.icon;
-                  const isSelected = selectedGoal === opt.id;
-                  return (
-                    <div 
-                      key={opt.id}
-                      onClick={() => setSelectedGoal(opt.id)}
-                      className={`cursor-pointer p-6 rounded-2xl border transition-all duration-300 flex flex-col items-center text-center ${
-                        isSelected ? `bg-white/5 ${opt.border} shadow-[0_0_30px_rgba(255,255,255,0.05)]` : "bg-[#111]/50 border-white/5 hover:border-white/20 hover:bg-white/5"
-                      }`}
-                    >
-                      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 transition-colors ${isSelected ? opt.bg : "bg-white/5"}`}>
-                        <Icon size={28} className={isSelected ? opt.color : "text-gray-400"} />
-                      </div>
-                      <h3 className={`text-lg font-bold mb-2 ${isSelected ? opt.color : "text-white"}`}>{opt.title}</h3>
-                      <p className="text-sm text-gray-400 leading-relaxed">{opt.desc}</p>
-                    </div>
-                  );
-                })}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Footer */}
-        <div className="p-8 border-t border-white/5 flex justify-between items-center bg-[#050505]/50">
-          {step === 2 ? (
-            <button onClick={() => setStep(1)} className="text-gray-400 hover:text-white font-medium transition-colors">
-              Back
-            </button>
-          ) : (
-            <div /> // Empty div to keep flex spacing
-          )}
-
-          {step === 1 ? (
-            <button 
-              onClick={handleNext}
-              disabled={!selectedRisk}
-              className={`px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition-all ${
-                selectedRisk 
-                  ? "bg-cyan-500 hover:bg-cyan-400 text-black shadow-[0_0_20px_rgba(34,211,238,0.4)]" 
-                  : "bg-white/5 text-gray-500 cursor-not-allowed"
-              }`}
-            >
-              Next Step <ArrowRight size={18} />
-            </button>
-          ) : (
-            <button 
-              onClick={handleFinish}
-              disabled={!selectedGoal}
-              className={`px-6 py-3 rounded-xl font-bold flex items-center gap-2 transition-all ${
-                selectedGoal 
-                  ? "bg-gradient-to-r from-cyan-500 to-purple-500 hover:from-cyan-400 hover:to-purple-400 text-white shadow-[0_0_20px_rgba(168,85,247,0.4)]" 
-                  : "bg-white/5 text-gray-500 cursor-not-allowed"
-              }`}
-            >
-              Finish Setup <Check size={18} />
-            </button>
-          )}
-        </div>
-
-      </motion.div>
-    </div>
+                {step === 1 ? (
+                  <>
+                    Next Step <ArrowRight size={16} />
+                  </>
+                ) : (
+                  <>
+                    Finish Setup <Check size={16} strokeWidth={3} />
+                  </>
+                )}
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
