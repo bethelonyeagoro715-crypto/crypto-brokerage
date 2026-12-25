@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { ThemeProvider } from "next-themes";
 import "./globals.css";
 import AppShell from "@/components/AppShell";
 
@@ -15,11 +16,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <body className="font-sans antialiased bg-[#0a0d14] text-slate-100">
-        <Suspense fallback={<div className="min-h-screen bg-[#070a10]" />}>
-          <AppShell>{children}</AppShell>
-        </Suspense>
+    <html lang="en" suppressHydrationWarning>
+      <body className="font-sans antialiased bg-[var(--ad-page)] text-[var(--ad-text)]">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem={false}
+          disableTransitionOnChange
+        >
+          <Suspense fallback={<div className="min-h-screen bg-[var(--ad-page)]" />}>
+            <AppShell>{children}</AppShell>
+          </Suspense>
+        </ThemeProvider>
       </body>
     </html>
   );

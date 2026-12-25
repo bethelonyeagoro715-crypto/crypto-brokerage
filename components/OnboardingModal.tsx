@@ -11,7 +11,6 @@ import {
   CreditCard,
   SquarePlus,
   ArrowRight,
-  ArrowLeft,
   Check,
 } from "lucide-react";
 
@@ -36,9 +35,7 @@ const defaultOnboarding: OnboardingState = {
   completedAt: "",
 };
 
-function normalizeOnboarding(
-  raw: Partial<OnboardingState> | null
-): OnboardingState {
+function normalizeOnboarding(raw: Partial<OnboardingState> | null): OnboardingState {
   if (!raw) return defaultOnboarding;
   const rp =
     raw.riskProfile === "conservative" ||
@@ -57,8 +54,7 @@ function normalizeOnboarding(
     riskProfile: rp,
     investmentGoal: ig,
     completed: Boolean(raw.completed && rp && ig),
-    completedAt:
-      typeof raw.completedAt === "string" ? raw.completedAt : "",
+    completedAt: typeof raw.completedAt === "string" ? raw.completedAt : "",
   };
 }
 
@@ -132,9 +128,9 @@ const RISK_OPTIONS: {
     desc: "Low risk, steady returns. Prioritizes safety.",
     icon: ShieldCheck,
     iconBox: "bg-emerald-500/15 border border-emerald-500/20",
-    iconColor: "text-emerald-400",
-    selectedCard: "border-emerald-500/50 bg-emerald-500/[0.06]",
-    checkColor: "text-emerald-400",
+    iconColor: "text-emerald-600 dark:text-emerald-400",
+    selectedCard: "border-emerald-500/60 bg-emerald-500/[0.08]",
+    checkColor: "text-emerald-500 dark:text-emerald-400",
   },
   {
     value: "balanced",
@@ -142,9 +138,9 @@ const RISK_OPTIONS: {
     desc: "Moderate risk, balanced growth potential.",
     icon: BarChart2,
     iconBox: "bg-blue-500/15 border border-blue-500/20",
-    iconColor: "text-blue-400",
-    selectedCard: "border-blue-500/50 bg-blue-500/[0.06]",
-    checkColor: "text-blue-400",
+    iconColor: "text-blue-600 dark:text-blue-400",
+    selectedCard: "border-blue-500/60 bg-blue-500/[0.08]",
+    checkColor: "text-blue-500 dark:text-blue-400",
   },
   {
     value: "growth",
@@ -152,9 +148,9 @@ const RISK_OPTIONS: {
     desc: "High risk, maximum growth targeting.",
     icon: TrendingUp,
     iconBox: "bg-rose-500/15 border border-rose-500/20",
-    iconColor: "text-rose-400",
-    selectedCard: "border-rose-500/50 bg-rose-500/[0.06]",
-    checkColor: "text-rose-400",
+    iconColor: "text-rose-600 dark:text-rose-400",
+    selectedCard: "border-rose-500/60 bg-rose-500/[0.08]",
+    checkColor: "text-rose-500 dark:text-rose-400",
   },
 ];
 
@@ -175,10 +171,10 @@ const GOAL_OPTIONS: {
     desc: "Long-term capital appreciation.",
     icon: ArrowUpDown,
     iconBox: "bg-violet-500/20 border border-violet-500/25",
-    iconColor: "text-violet-400",
-    titleColor: "text-violet-400",
-    selectedCard: "border-violet-500/50 bg-violet-500/[0.06]",
-    checkColor: "text-violet-400",
+    iconColor: "text-violet-600 dark:text-violet-400",
+    titleColor: "text-violet-600 dark:text-violet-400",
+    selectedCard: "border-violet-500/60 bg-violet-500/[0.08]",
+    checkColor: "text-violet-600 dark:text-violet-400",
   },
   {
     value: "medium_term",
@@ -186,10 +182,10 @@ const GOAL_OPTIONS: {
     desc: "Regular payouts and dividends.",
     icon: CreditCard,
     iconBox: "bg-emerald-500/20 border border-emerald-500/25",
-    iconColor: "text-emerald-400",
-    titleColor: "text-emerald-400",
-    selectedCard: "border-emerald-500/50 bg-emerald-500/[0.06]",
-    checkColor: "text-emerald-400",
+    iconColor: "text-emerald-600 dark:text-emerald-400",
+    titleColor: "text-emerald-600 dark:text-emerald-400",
+    selectedCard: "border-emerald-500/60 bg-emerald-500/[0.08]",
+    checkColor: "text-emerald-600 dark:text-emerald-400",
   },
   {
     value: "short_term",
@@ -197,27 +193,19 @@ const GOAL_OPTIONS: {
     desc: "Protect principal with low risk.",
     icon: SquarePlus,
     iconBox: "bg-amber-500/20 border border-amber-500/25",
-    iconColor: "text-amber-400",
-    titleColor: "text-amber-400",
-    selectedCard: "border-amber-500/50 bg-amber-500/[0.06]",
-    checkColor: "text-amber-400",
+    iconColor: "text-amber-600 dark:text-amber-400",
+    titleColor: "text-amber-600 dark:text-amber-400",
+    selectedCard: "border-amber-500/60 bg-amber-500/[0.08]",
+    checkColor: "text-amber-600 dark:text-amber-400",
   },
 ];
 
 export default function OnboardingModal() {
-  const onboarding = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot
-  );
+  const onboarding = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const [step, setStep] = useState<1 | 2>(1);
-  const [riskProfile, setRiskProfile] = useState<RiskProfile | "">(
-    onboarding.riskProfile
-  );
-  const [investmentGoal, setInvestmentGoal] = useState<InvestmentGoal | "">(
-    onboarding.investmentGoal
-  );
+  const [riskProfile, setRiskProfile] = useState<RiskProfile | "">(onboarding.riskProfile);
+  const [investmentGoal, setInvestmentGoal] = useState<InvestmentGoal | "">(onboarding.investmentGoal);
   const [dismissed, setDismissed] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -236,9 +224,7 @@ export default function OnboardingModal() {
   }, [onboarding.riskProfile, onboarding.investmentGoal]);
 
   const isIncomplete =
-    !onboarding.completed ||
-    !onboarding.riskProfile ||
-    !onboarding.investmentGoal;
+    !onboarding.completed || !onboarding.riskProfile || !onboarding.investmentGoal;
 
   const isOpen = manualOpen || (isIncomplete && !dismissed);
 
@@ -281,26 +267,24 @@ export default function OnboardingModal() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[60] bg-[#0a0d14]/90 backdrop-blur-xl flex items-center justify-center p-4"
+          className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-xl flex items-center justify-center p-4"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ type: "spring", stiffness: 320, damping: 30 }}
-            className="relative w-full max-w-2xl bg-[#161b26] border border-white/10 rounded-3xl shadow-2xl overflow-hidden"
+            className="relative w-full max-w-2xl bg-[var(--ad-card-solid)] border border-[var(--ad-border)] rounded-3xl shadow-2xl overflow-hidden"
           >
-            {/* Ambient Glow */}
             <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 bg-violet-600/10 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
 
-            {/* Header */}
             <div className="relative px-6 md:px-8 pt-7 pb-4 flex items-start justify-between z-10">
               <div>
-                <h2 className="text-xl md:text-2xl font-bold text-white tracking-tight">
+                <h2 className="text-xl md:text-2xl font-bold text-[var(--ad-text)] tracking-tight">
                   Welcome to Admerce
                 </h2>
-                <p className="text-xs md:text-sm text-slate-400 mt-1.5">
+                <p className="text-xs md:text-sm text-[var(--ad-muted)] mt-1.5">
                   Let&apos;s personalize your investment experience.
                 </p>
               </div>
@@ -308,16 +292,15 @@ export default function OnboardingModal() {
               <button
                 type="button"
                 onClick={handleClose}
-                className="p-2 -mr-2 text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 rounded-full transition-colors"
+                className="p-2 -mr-2 text-[var(--ad-muted)] hover:text-[var(--ad-text)] bg-[var(--ad-hover)] hover:bg-[var(--ad-border)] rounded-full transition-colors"
                 aria-label="Close onboarding"
               >
                 <X size={18} />
               </button>
             </div>
 
-            {/* Progress Bar */}
             <div className="px-6 md:px-8 mt-2 mb-6">
-              <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
+              <div className="h-1 w-full bg-[var(--ad-border)] rounded-full overflow-hidden">
                 <motion.div
                   animate={{ width: step === 1 ? "50%" : "100%" }}
                   transition={{ duration: 0.35 }}
@@ -333,8 +316,8 @@ export default function OnboardingModal() {
                   }}
                   className={
                     step === 1
-                      ? "text-violet-400"
-                      : "text-slate-500 hover:text-slate-300"
+                      ? "text-violet-600 dark:text-violet-400"
+                      : "text-[var(--ad-muted-dim)] hover:text-[var(--ad-text)]"
                   }
                 >
                   Risk Profile
@@ -349,8 +332,8 @@ export default function OnboardingModal() {
                   }}
                   className={
                     step === 2
-                      ? "text-violet-400"
-                      : "text-slate-500 hover:text-slate-300"
+                      ? "text-violet-600 dark:text-violet-400"
+                      : "text-[var(--ad-muted-dim)] hover:text-[var(--ad-text)]"
                   }
                 >
                   Investment Goal
@@ -358,7 +341,6 @@ export default function OnboardingModal() {
               </div>
             </div>
 
-            {/* Steps */}
             <div className="px-6 md:px-8 pb-6">
               <AnimatePresence mode="wait">
                 {step === 1 ? (
@@ -384,7 +366,7 @@ export default function OnboardingModal() {
                           className={`relative min-h-[250px] p-6 rounded-2xl border transition-all flex flex-col items-center text-center group ${
                             selected
                               ? opt.selectedCard
-                              : "bg-white/[0.02] border-white/5 hover:bg-white/[0.05] hover:border-white/15"
+                              : "bg-[var(--ad-hover)] border-[var(--ad-border)] hover:border-[var(--ad-border-strong)]"
                           }`}
                         >
                           <div
@@ -393,18 +375,14 @@ export default function OnboardingModal() {
                             <Icon size={26} className={opt.iconColor} />
                           </div>
 
-                          <h4 className="text-lg font-bold text-white">
-                            {opt.title}
-                          </h4>
-                          <p className="text-xs text-slate-400 mt-2 leading-relaxed max-w-[180px]">
+                          <h4 className="text-lg font-bold text-[var(--ad-text)]">{opt.title}</h4>
+                          <p className="text-xs text-[var(--ad-muted)] mt-2 leading-relaxed max-w-[180px]">
                             {opt.desc}
                           </p>
 
                           <div
                             className={`mt-auto pt-4 transition-all ${
-                              selected
-                                ? "opacity-100 scale-100"
-                                : "opacity-0 scale-50"
+                              selected ? "opacity-100 scale-100" : "opacity-0 scale-50"
                             } ${opt.checkColor}`}
                           >
                             <Check size={22} strokeWidth={3} />
@@ -436,7 +414,7 @@ export default function OnboardingModal() {
                           className={`relative min-h-[290px] p-6 rounded-2xl border transition-all flex flex-col items-center text-center group ${
                             selected
                               ? opt.selectedCard
-                              : "bg-white/[0.02] border-white/5 hover:bg-white/[0.05] hover:border-white/15"
+                              : "bg-[var(--ad-hover)] border-[var(--ad-border)] hover:border-[var(--ad-border-strong)]"
                           }`}
                         >
                           <div
@@ -445,18 +423,14 @@ export default function OnboardingModal() {
                             <Icon size={26} className={opt.iconColor} />
                           </div>
 
-                          <h4 className={`text-lg font-bold ${opt.titleColor}`}>
-                            {opt.title}
-                          </h4>
-                          <p className="text-xs text-slate-400 mt-2.5 leading-relaxed max-w-[180px]">
+                          <h4 className={`text-lg font-bold ${opt.titleColor}`}>{opt.title}</h4>
+                          <p className="text-xs text-[var(--ad-muted)] mt-2.5 leading-relaxed max-w-[180px]">
                             {opt.desc}
                           </p>
 
                           <div
                             className={`mt-auto pt-4 transition-all ${
-                              selected
-                                ? "opacity-100 scale-100"
-                                : "opacity-0 scale-50"
+                              selected ? "opacity-100 scale-100" : "opacity-0 scale-50"
                             } ${opt.checkColor}`}
                           >
                             <Check size={22} strokeWidth={3} />
@@ -469,13 +443,12 @@ export default function OnboardingModal() {
               </AnimatePresence>
 
               {error && (
-                <p className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3.5 py-2.5 mt-4">
+                <p className="text-xs text-rose-500 dark:text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3.5 py-2.5 mt-4">
                   {error}
                 </p>
               )}
             </div>
 
-            {/* Footer */}
             <div className="px-6 md:px-8 pb-7 pt-1 flex items-center justify-between gap-3">
               {step === 2 ? (
                 <button
@@ -484,7 +457,7 @@ export default function OnboardingModal() {
                     setError(null);
                     setStep(1);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-3 text-sm font-bold text-slate-400 hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-3 text-sm font-bold text-[var(--ad-muted)] hover:text-[var(--ad-text)] transition-colors"
                 >
                   Back
                 </button>

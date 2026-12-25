@@ -50,18 +50,14 @@ const PUBLIC_PATHS = [
   "/verify-otp",
   "/forgot-password",
   "/reset-password",
+  "/platform",
 ];
 
 const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Main Menu",
     items: [
-      {
-        label: "Dashboard",
-        href: "/dashboard",
-        icon: LayoutGrid,
-        matchPaths: ["/dashboard"],
-      },
+      { label: "Dashboard", href: "/dashboard", icon: LayoutGrid, matchPaths: ["/dashboard"] },
       { label: "KYC", href: "/kyc", icon: ShieldCheck, matchPaths: ["/kyc"] },
     ],
   },
@@ -88,54 +84,21 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
           { label: "Withdrawal History", href: "/wallet/withdrawals" },
           { label: "New Withdrawal", href: "/wallet/withdraw" },
           { label: "Pending Withdrawals", href: "/wallet/withdrawals/pending" },
-          {
-            label: "Approved Withdrawals",
-            href: "/wallet/withdrawals/approved",
-          },
+          { label: "Approved Withdrawals", href: "/wallet/withdrawals/approved" },
           { label: "Failed Withdrawals", href: "/wallet/withdrawals/failed" },
         ],
       },
-      {
-        label: "Funds Log",
-        href: "/wallet/logs",
-        icon: List,
-        matchPaths: ["/wallet/logs"],
-      },
-      {
-        label: "Transactions",
-        href: "/transactions",
-        icon: ArrowRightLeft,
-        matchPaths: ["/transactions"],
-      },
-      {
-        label: "Referrals",
-        href: "/referrals",
-        icon: Users,
-        matchPaths: ["/referrals"],
-      },
+      { label: "Funds Log", href: "/wallet/logs", icon: List, matchPaths: ["/wallet/logs"] },
+      { label: "Transactions", href: "/transactions", icon: ArrowRightLeft, matchPaths: ["/transactions"] },
+      { label: "Referrals", href: "/referrals", icon: Users, matchPaths: ["/referrals"] },
     ],
   },
   {
     title: "Trading",
     items: [
-      {
-        label: "Copy Experts",
-        href: "/copy-experts",
-        icon: Copy,
-        matchPaths: ["/copy-experts"],
-      },
-      {
-        label: "Markets",
-        href: "/markets",
-        icon: CandlestickChart,
-        matchPaths: ["/markets"],
-      },
-      {
-        label: "Trading History",
-        href: "/trading-history",
-        icon: History,
-        matchPaths: ["/trading-history"],
-      },
+      { label: "Copy Experts", href: "/copy-experts", icon: Copy, matchPaths: ["/copy-experts"] },
+      { label: "Markets", href: "/markets", icon: CandlestickChart, matchPaths: ["/markets"] },
+      { label: "Trading History", href: "/trading-history", icon: History, matchPaths: ["/trading-history"] },
     ],
   },
   {
@@ -157,18 +120,8 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Account",
     items: [
-      {
-        label: "Profile",
-        href: "/profile",
-        icon: User,
-        matchPaths: ["/profile"],
-      },
-      {
-        label: "Settings",
-        href: "/settings",
-        icon: Settings,
-        matchPaths: ["/settings"],
-      },
+      { label: "Profile", href: "/profile", icon: User, matchPaths: ["/profile"] },
+      { label: "Settings", href: "/settings", icon: Settings, matchPaths: ["/settings"] },
     ],
   },
 ];
@@ -233,31 +186,23 @@ function subscribeAccount(cb: () => void): () => void {
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const { ledger } = useLedger();
   const { auth, logoutUser } = useAuth();
 
   const [expanded, setExpanded] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [menuOverrides, setMenuOverrides] = useState<Record<string, boolean>>(
-    {}
-  );
+  const [menuOverrides, setMenuOverrides] = useState<Record<string, boolean>>({});
   const [notifOpen, setNotifOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
 
-  const account = useSyncExternalStore(
-    subscribeAccount,
-    getAccountSnapshot,
-    getAccountServerSnapshot
-  );
-
+  const account = useSyncExternalStore(subscribeAccount, getAccountSnapshot, getAccountServerSnapshot);
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
     () => false
   );
 
-  // Bypass sidebar/topbar/onboarding on landing & auth screens
   const isPublicRoute = PUBLIC_PATHS.some((p) =>
     p === "/" ? pathname === "/" : pathname === p || pathname.startsWith(`${p}/`)
   );
@@ -280,9 +225,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const isPathActive = (item: NavItem): boolean => {
     if (item.matchPaths?.length) {
       return item.matchPaths.some((p) =>
-        p === "/"
-          ? pathname === "/"
-          : pathname === p || pathname.startsWith(`${p}/`)
+        p === "/" ? pathname === "/" : pathname === p || pathname.startsWith(`${p}/`)
       );
     }
     if (!item.href) return false;
@@ -292,13 +235,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const isChildRouteActive = (item: NavItem): boolean => {
     if (!item.children?.length) return false;
     if (item.matchPaths?.length) {
-      return item.matchPaths.some(
-        (p) => pathname === p || pathname.startsWith(`${p}/`)
-      );
+      return item.matchPaths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
     }
-    return item.children.some(
-      (c) => pathname === c.href || pathname.startsWith(`${c.href}/`)
-    );
+    return item.children.some((c) => pathname === c.href || pathname.startsWith(`${c.href}/`));
   };
 
   const isMenuOpen = (item: NavItem): boolean => {
@@ -319,13 +258,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0d14] text-slate-100 flex font-sans">
+    <div className="min-h-screen bg-[var(--ad-page)] text-[var(--ad-text)] flex font-sans">
       <OnboardingModal />
 
       <motion.aside
         animate={{ width: mobileOpen ? 264 : expanded ? 264 : 76 }}
         transition={{ type: "spring", stiffness: 320, damping: 32 }}
-        className={`fixed top-0 bottom-0 left-0 z-40 bg-[#0d111a]/95 backdrop-blur-2xl border-r border-white/10 flex flex-col overflow-hidden shadow-2xl max-md:w-[264px] ${
+        className={`fixed top-0 bottom-0 left-0 z-40 bg-[var(--ad-sidebar)] backdrop-blur-2xl border-r border-[var(--ad-border)] flex flex-col overflow-hidden shadow-2xl max-md:w-[264px] ${
           mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >
@@ -338,11 +277,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               setExpanded((v) => !v);
             }
           }}
-          className="h-16 flex items-center gap-3 px-4 border-b border-white/5 w-full text-left hover:bg-white/[0.03] transition-colors shrink-0"
-          title={expanded ? "Collapse sidebar" : "Expand sidebar"}
+          className="h-16 flex items-center gap-3 px-4 border-b border-[var(--ad-border)] w-full text-left hover:bg-[var(--ad-hover)] transition-colors shrink-0"
         >
           <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center shrink-0 shadow-[0_0_18px_rgba(34,211,238,0.25)]">
-            <Sparkles size={18} className="text-cyan-400" />
+            <Sparkles size={18} className="text-cyan-600 dark:text-cyan-400" />
           </div>
           <AnimatePresence>
             {showLabels && (
@@ -352,10 +290,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 exit={{ opacity: 0, x: -8 }}
                 className="leading-tight whitespace-nowrap"
               >
-                <p className="text-sm font-bold text-white tracking-tight">
-                  Admerce
-                </p>
-                <p className="text-[11px] text-cyan-400">Crypto Brokerage</p>
+                <p className="text-sm font-bold text-[var(--ad-text)] tracking-tight">Admerce</p>
+                <p className="text-[11px] text-cyan-600 dark:text-cyan-400">Crypto Brokerage</p>
               </motion.div>
             )}
           </AnimatePresence>
@@ -365,11 +301,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {NAV_GROUPS.map((group) => (
             <div key={group.title}>
               {showLabels ? (
-                <p className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500 whitespace-nowrap">
+                <p className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--ad-muted-dim)] whitespace-nowrap">
                   {group.title}
                 </p>
               ) : (
-                <div className="mx-auto w-6 h-px bg-white/10 my-2" />
+                <div className="mx-auto w-6 h-px bg-[var(--ad-border)] my-2" />
               )}
 
               <div className="space-y-1">
@@ -389,8 +325,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                           title={item.label}
                           className={`w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors ${
                             parentActive
-                              ? "bg-cyan-500/10 text-cyan-400 border border-cyan-500/20"
-                              : "text-slate-400 hover:text-white hover:bg-white/5"
+                              ? "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20"
+                              : "text-[var(--ad-muted)] hover:text-[var(--ad-text)] hover:bg-[var(--ad-hover)]"
                           }`}
                         >
                           <span className="flex items-center gap-3">
@@ -410,14 +346,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                           </span>
 
                           {showLabels && (
-                            <motion.span
-                              animate={{ rotate: open ? 180 : 0 }}
-                              transition={{ duration: 0.2 }}
-                            >
-                              <ChevronDown
-                                size={15}
-                                className="text-slate-400"
-                              />
+                            <motion.span animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
+                              <ChevronDown size={15} className="text-[var(--ad-muted)]" />
                             </motion.span>
                           )}
                         </button>
@@ -431,7 +361,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                               transition={{ duration: 0.22 }}
                               className="overflow-hidden relative pl-8 pr-1 pt-1 space-y-1"
                             >
-                              <span className="absolute left-[21px] top-1 bottom-2 w-px bg-white/10" />
+                              <span className="absolute left-[21px] top-1 bottom-2 w-px bg-[var(--ad-border)]" />
 
                               {item.children!.map((child) => {
                                 const childActive =
@@ -450,20 +380,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                                     onClick={() => setMobileOpen(false)}
                                     className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-colors ${
                                       childActive
-                                        ? "text-cyan-400 bg-cyan-500/10 font-semibold"
-                                        : "text-slate-400 hover:text-white hover:bg-white/5"
+                                        ? "text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 font-semibold"
+                                        : "text-[var(--ad-muted)] hover:text-[var(--ad-text)] hover:bg-[var(--ad-hover)]"
                                     }`}
                                   >
                                     <span
-                                      className={`w-1.5 h-1.5 rounded-full ring-2 ring-[#0d111a] ${
-                                        childActive
-                                          ? "bg-cyan-400"
-                                          : "bg-white/25"
+                                      className={`w-1.5 h-1.5 rounded-full ring-2 ring-[var(--ad-page)] ${
+                                        childActive ? "bg-cyan-400" : "bg-slate-400/40"
                                       }`}
                                     />
-                                    <span className="whitespace-nowrap">
-                                      {child.label}
-                                    </span>
+                                    <span className="whitespace-nowrap">{child.label}</span>
                                   </Link>
                                 );
                               })}
@@ -484,8 +410,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                       title={item.label}
                       className={`relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors ${
                         active
-                          ? "bg-cyan-500/10 text-cyan-400 border border-cyan-500/20"
-                          : "text-slate-400 hover:text-white hover:bg-white/5"
+                          ? "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20"
+                          : "text-[var(--ad-muted)] hover:text-[var(--ad-text)] hover:bg-[var(--ad-hover)]"
                       }`}
                     >
                       <Icon size={18} className="shrink-0" />
@@ -508,21 +434,18 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           ))}
 
-          <div className="pt-2 border-t border-white/5 space-y-1">
+          <div className="pt-2 border-t border-[var(--ad-border)] space-y-1">
             <Link
               href="/"
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-slate-400 hover:text-cyan-300 hover:bg-white/5 transition-colors"
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[var(--ad-muted)] hover:text-cyan-500 hover:bg-[var(--ad-hover)] transition-colors"
             >
               <Home size={18} className="shrink-0" />
-              {showLabels && (
-                <span className="whitespace-nowrap">Landing Page</span>
-              )}
+              {showLabels && <span className="whitespace-nowrap">Landing Page</span>}
             </Link>
             <button
               type="button"
               onClick={handleLogout}
-              title="Logout"
-              className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+              className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[var(--ad-muted)] hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
             >
               <LogOut size={18} className="shrink-0" />
               {showLabels && <span className="whitespace-nowrap">Logout</span>}
@@ -536,21 +459,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
-              className="p-4 border-t border-white/5 bg-white/[0.02] text-center"
+              className="p-4 border-t border-[var(--ad-border)] bg-[var(--ad-hover)] text-center"
             >
-              <div className="w-10 h-10 mx-auto rounded-full bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400 font-bold text-sm mb-2">
+              <div className="w-10 h-10 mx-auto rounded-full bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400 font-bold text-sm mb-2">
                 $
               </div>
-              <p className="text-sm font-bold text-white">
-                $
-                {ledger.walletBalance.toLocaleString(undefined, {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
+              <p className="text-sm font-bold text-[var(--ad-text)]">
+                ${ledger.walletBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </p>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Real Account - AD-9241254
-              </p>
+              <p className="text-[11px] text-[var(--ad-muted)] mt-0.5">Real Account - AD-9241254</p>
             </motion.div>
           )}
         </AnimatePresence>
@@ -563,7 +480,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 bg-black/65 backdrop-blur-sm z-30 md:hidden"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 md:hidden"
           />
         )}
       </AnimatePresence>
@@ -573,7 +490,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         transition={{ type: "spring", stiffness: 320, damping: 32 }}
         className="flex-1 min-w-0 flex flex-col max-md:!pl-0 min-h-screen"
       >
-        <header className="sticky top-0 z-20 h-16 bg-[#0a0d14]/85 backdrop-blur-2xl border-b border-white/5 px-4 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-20 h-16 bg-[var(--ad-topbar)] backdrop-blur-2xl border-b border-[var(--ad-border)] px-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 flex-1 min-w-0">
             <button
               onClick={() => {
@@ -583,33 +500,28 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   setExpanded((v) => !v);
                 }
               }}
-              className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/5 shrink-0 transition-colors"
-              aria-label="Toggle sidebar"
+              className="p-2 rounded-xl text-[var(--ad-muted)] hover:text-[var(--ad-text)] hover:bg-[var(--ad-hover)] shrink-0 transition-colors"
             >
               <Menu size={20} />
             </button>
 
             <div className="relative flex-1 max-w-[340px] min-w-0">
-              <Search
-                size={15}
-                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-              />
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ad-muted)]" />
               <input
                 type="search"
                 placeholder="Search here..."
-                className="w-full bg-white/5 border border-white/10 rounded-full py-2 pl-9 pr-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition-colors"
+                className="w-full bg-[var(--ad-input)] border border-[var(--ad-border)] rounded-full py-2 pl-9 pr-4 text-sm text-[var(--ad-text)] placeholder-[var(--ad-muted-dim)] focus:outline-none focus:border-cyan-400 transition-colors"
               />
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <button
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              className="p-2 rounded-full text-slate-300 hover:text-white hover:bg-white/5 transition-colors"
-              aria-label="Toggle theme"
+              onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+              className="p-2 rounded-full text-[var(--ad-muted)] hover:text-[var(--ad-text)] hover:bg-[var(--ad-hover)] transition-colors"
             >
               {mounted ? (
-                theme === "dark" ? <Sun size={18} /> : <Moon size={18} />
+                resolvedTheme === "dark" ? <Sun size={18} /> : <Moon size={18} />
               ) : (
                 <div className="w-[18px] h-[18px]" />
               )}
@@ -621,7 +533,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   setNotifOpen((v) => !v);
                   setUserOpen(false);
                 }}
-                className="p-2 rounded-full text-slate-300 hover:text-white hover:bg-white/5 relative transition-colors"
+                className="p-2 rounded-full text-[var(--ad-muted)] hover:text-[var(--ad-text)] hover:bg-[var(--ad-hover)] relative transition-colors"
               >
                 <Bell size={18} />
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-cyan-400" />
@@ -633,24 +545,20 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     initial={{ opacity: 0, y: 8, scale: 0.97 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.97 }}
-                    className="absolute right-0 mt-2 w-80 bg-[#11141d] border border-white/10 rounded-2xl shadow-2xl p-3 z-50"
+                    className="absolute right-0 mt-2 w-80 bg-[var(--ad-card-solid)] border border-[var(--ad-border)] rounded-2xl shadow-2xl p-3 z-50"
                   >
-                    <p className="text-xs font-semibold text-slate-300 pb-2 border-b border-white/5">
-                      Notifications
-                    </p>
+                    <p className="text-xs font-semibold text-[var(--ad-muted)] pb-2 border-b border-[var(--ad-border)]">Notifications</p>
                     <Link
                       href="/kyc"
                       onClick={() => setNotifOpen(false)}
-                      className="flex items-start gap-3 p-2.5 mt-2 rounded-xl hover:bg-white/5 transition-colors"
+                      className="flex items-start gap-3 p-2.5 mt-2 rounded-xl hover:bg-[var(--ad-hover)] transition-colors"
                     >
-                      <div className="w-8 h-8 rounded-full bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-purple-500/15 text-purple-500 dark:text-purple-400 flex items-center justify-center shrink-0">
                         <ShieldCheck size={15} />
                       </div>
                       <div>
-                        <p className="text-xs font-semibold text-white">
-                          KYC Verification
-                        </p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
+                        <p className="text-xs font-semibold text-[var(--ad-text)]">KYC Verification</p>
+                        <p className="text-[11px] text-[var(--ad-muted)] mt-0.5">
                           Complete identity verification to unlock withdrawals.
                         </p>
                       </div>
@@ -666,15 +574,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   setUserOpen((v) => !v);
                   setNotifOpen(false);
                 }}
-                className="flex items-center gap-1.5 p-1 rounded-full hover:bg-white/5 transition-colors"
+                className="flex items-center gap-1.5 p-1 rounded-full hover:bg-[var(--ad-hover)] transition-colors"
               >
                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-xs font-bold text-black">
                   {initialLetter}
                 </div>
-                <ChevronDown
-                  size={14}
-                  className="text-slate-400 hidden sm:block"
-                />
+                <ChevronDown size={14} className="text-[var(--ad-muted)] hidden sm:block" />
               </button>
 
               <AnimatePresence>
@@ -683,56 +588,52 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     initial={{ opacity: 0, y: 8, scale: 0.97 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.97 }}
-                    className="absolute right-0 mt-2 w-56 bg-[#11141d] border border-white/10 rounded-2xl shadow-2xl py-2 z-50 text-sm"
+                    className="absolute right-0 mt-2 w-56 bg-[var(--ad-card-solid)] border border-[var(--ad-border)] rounded-2xl shadow-2xl py-2 z-50 text-sm"
                   >
-                    <div className="px-3.5 py-2.5 border-b border-white/5">
-                      <p className="font-semibold text-white truncate">
-                        {displayName}
-                      </p>
-                      <p className="text-xs text-slate-400 truncate">
-                        {displayEmail}
-                      </p>
+                    <div className="px-3.5 py-2.5 border-b border-[var(--ad-border)]">
+                      <p className="font-semibold text-[var(--ad-text)] truncate">{displayName}</p>
+                      <p className="text-xs text-[var(--ad-muted)] truncate">{displayEmail}</p>
                     </div>
                     <Link
                       href="/profile"
                       onClick={() => setUserOpen(false)}
-                      className="flex items-center gap-2.5 px-3.5 py-2 text-slate-300 hover:bg-white/5 hover:text-white"
+                      className="flex items-center gap-2.5 px-3.5 py-2 text-[var(--ad-muted)] hover:bg-[var(--ad-hover)] hover:text-[var(--ad-text)]"
                     >
                       <User size={15} /> Profile
                     </Link>
                     <Link
                       href="/kyc"
                       onClick={() => setUserOpen(false)}
-                      className="flex items-center gap-2.5 px-3.5 py-2 text-slate-300 hover:bg-white/5 hover:text-white"
+                      className="flex items-center gap-2.5 px-3.5 py-2 text-[var(--ad-muted)] hover:bg-[var(--ad-hover)] hover:text-[var(--ad-text)]"
                     >
                       <ShieldCheck size={15} /> KYC Verification
                     </Link>
                     <Link
                       href="/wallet/logs"
                       onClick={() => setUserOpen(false)}
-                      className="flex items-center gap-2.5 px-3.5 py-2 text-slate-300 hover:bg-white/5 hover:text-white"
+                      className="flex items-center gap-2.5 px-3.5 py-2 text-[var(--ad-muted)] hover:bg-[var(--ad-hover)] hover:text-[var(--ad-text)]"
                     >
                       <List size={15} /> Funds Log
                     </Link>
                     <Link
                       href="/transactions"
                       onClick={() => setUserOpen(false)}
-                      className="flex items-center gap-2.5 px-3.5 py-2 text-slate-300 hover:bg-white/5 hover:text-white"
+                      className="flex items-center gap-2.5 px-3.5 py-2 text-[var(--ad-muted)] hover:bg-[var(--ad-hover)] hover:text-[var(--ad-text)]"
                     >
                       <History size={15} /> Transactions
                     </Link>
                     <Link
                       href="/settings"
                       onClick={() => setUserOpen(false)}
-                      className="flex items-center gap-2.5 px-3.5 py-2 text-slate-300 hover:bg-white/5 hover:text-white"
+                      className="flex items-center gap-2.5 px-3.5 py-2 text-[var(--ad-muted)] hover:bg-[var(--ad-hover)] hover:text-[var(--ad-text)]"
                     >
                       <Settings size={15} /> Settings
                     </Link>
-                    <div className="border-t border-white/5 mt-1 pt-1">
+                    <div className="border-t border-[var(--ad-border)] mt-1 pt-1">
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-rose-400 hover:bg-rose-500/10"
+                        className="w-full flex items-center gap-2.5 px-3.5 py-2 text-rose-500 dark:text-rose-400 hover:bg-rose-500/10"
                       >
                         <LogOut size={15} /> Logout
                       </button>

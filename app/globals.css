@@ -1,19 +1,55 @@
 @import "tailwindcss";
 
-:root {
-  --ad-bg: #0a0d14;
+/* =========================================================
+   ADMERCE THEME TOKENS (Dark = default, Light = html.light)
+   ========================================================= */
+:root,
+html.dark {
+  --ad-page: #0a0d14;
+  --ad-page-deep: #070a10;
+  --ad-sidebar: rgba(13, 17, 26, 0.96);
+  --ad-topbar: rgba(10, 13, 20, 0.88);
   --ad-card: rgba(17, 17, 17, 0.6);
+  --ad-card-solid: #11141d;
+  --ad-card-elevated: #151821;
   --ad-border: rgba(255, 255, 255, 0.08);
+  --ad-border-strong: rgba(255, 255, 255, 0.14);
+  --ad-input: rgba(0, 0, 0, 0.4);
+  --ad-text: #f8fafc;
+  --ad-text-soft: #cbd5e1;
+  --ad-muted: #94a3b8;
+  --ad-muted-dim: #64748b;
+  --ad-hover: rgba(255, 255, 255, 0.05);
+  --ad-grid: rgba(255, 255, 255, 0.025);
   --ad-cyan: #22d3ee;
-  --ad-emerald: #34d399;
-  --ad-rose: #fb7185;
+  --ad-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+html.light {
+  --ad-page: #f3f6fb;
+  --ad-page-deep: #e9eef6;
+  --ad-sidebar: rgba(255, 255, 255, 0.96);
+  --ad-topbar: rgba(255, 255, 255, 0.88);
+  --ad-card: rgba(255, 255, 255, 0.92);
+  --ad-card-solid: #ffffff;
+  --ad-card-elevated: #ffffff;
+  --ad-border: rgba(15, 23, 42, 0.08);
+  --ad-border-strong: rgba(15, 23, 42, 0.15);
+  --ad-input: #f1f5f9;
+  --ad-text: #0f172a;
+  --ad-text-soft: #334155;
+  --ad-muted: #475569;
+  --ad-muted-dim: #64748b;
+  --ad-hover: rgba(15, 23, 42, 0.04);
+  --ad-grid: rgba(15, 23, 42, 0.04);
+  --ad-cyan: #0891b2;
+  --ad-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
 }
 
 html,
 body {
-  background: var(--ad-bg);
-  color: #f8fafc;
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--ad-page);
+  color: var(--ad-text);
   min-height: 100%;
   overflow-x: hidden;
 }
@@ -23,14 +59,17 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0d14;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(34, 211, 238, 0.25);
   border-radius: 999px;
 }
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.45);
+}
 
-/* Ticker marquee */
+/* Marquee */
 .ad-marquee {
   overflow: hidden;
   width: 100%;
@@ -41,23 +80,28 @@ body {
   flex-wrap: nowrap;
   align-items: center;
   width: max-content;
+  animation: ad-scroll 34s linear infinite;
   gap: 10px;
-  animation: ad-scroll 32s linear infinite;
+  padding: 4px 0;
 }
 .ad-marquee-track:hover {
   animation-play-state: paused;
 }
 @keyframes ad-scroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
-/* Leverage range slider */
+/* Leverage Slider */
 .ad-slider {
   width: 100%;
   appearance: none;
   height: 4px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(148, 163, 184, 0.25);
   outline: none;
   border-radius: 999px;
   cursor: pointer;
@@ -66,15 +110,184 @@ body {
   appearance: none;
   width: 18px;
   height: 18px;
-  background: #fff;
+  background: #ffffff;
   border: 3px solid #22d3ee;
   border-radius: 50%;
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.45);
 }
 .ad-slider::-moz-range-thumb {
   width: 18px;
   height: 18px;
-  background: #fff;
+  background: #ffffff;
   border: 3px solid #22d3ee;
   border-radius: 50%;
+}
+
+/* =========================================================
+   GLOBAL LIGHT MODE COMPATIBILITY LAYER
+   ========================================================= */
+html.light body {
+  background-color: var(--ad-page) !important;
+  color: var(--ad-text) !important;
+}
+
+/* Dark hex backgrounds -> light cards */
+html.light [class*="bg-[#0a0d14]"],
+html.light [class*="bg-[#070a10]"],
+html.light [class*="bg-[#0d111a]"],
+html.light [class*="bg-[#111]"],
+html.light [class*="bg-[#11141d]"],
+html.light [class*="bg-[#151821]"],
+html.light [class*="bg-[#161b26]"],
+html.light [class*="bg-[#0d121d]"],
+html.light [class*="bg-[#0e1118]"],
+html.light [class*="bg-[#0f1219]"] {
+  background-color: #ffffff !important;
+}
+
+html.light [class*="bg-[#111]/60"],
+html.light [class*="bg-[#111]/80"],
+html.light [class*="bg-[#0a0d14]/"],
+html.light [class*="bg-[#0d111a]/"] {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+}
+
+/* Black translucent panels/inputs */
+html.light [class*="bg-black/30"],
+html.light [class*="bg-black/40"],
+html.light [class*="bg-black/50"],
+html.light [class*="bg-black/60"] {
+  background-color: #f1f5f9 !important;
+}
+
+/* White translucent surfaces */
+html.light [class*="bg-white/5"],
+html.light [class*="bg-white/10"],
+html.light [class*="bg-white/[0.02]"],
+html.light [class*="bg-white/[0.03]"],
+html.light [class*="bg-white/[0.04]"],
+html.light [class*="bg-white/[0.06]"],
+html.light [class*="bg-white/[0.07]"] {
+  background-color: rgba(15, 23, 42, 0.04) !important;
+}
+
+/* Borders */
+html.light [class*="border-white/5"],
+html.light [class*="border-white/10"],
+html.light [class*="border-white/15"],
+html.light [class*="border-white/20"],
+html.light [class*="border-white/[0.05]"],
+html.light [class*="border-white/[0.06]"] {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+/* Text colors */
+html.light .text-white,
+html.light [class*="text-slate-100"],
+html.light [class*="text-slate-200"],
+html.light [class*="text-slate-300"] {
+  color: #0f172a !important;
+}
+
+html.light [class*="text-slate-400"] {
+  color: #475569 !important;
+}
+
+html.light [class*="text-slate-500"],
+html.light [class*="text-gray-400"],
+html.light [class*="text-gray-500"],
+html.light [class*="text-gray-600"] {
+  color: #64748b !important;
+}
+
+/* Rich accent colors on white in light mode */
+html.light [class*="text-cyan-400"],
+html.light [class*="text-cyan-300"],
+html.light [class*="text-cyan-200"] {
+  color: #0284c7 !important;
+}
+
+html.light [class*="text-emerald-400"],
+html.light [class*="text-emerald-300"] {
+  color: #059669 !important;
+}
+
+html.light [class*="text-rose-400"],
+html.light [class*="text-rose-300"] {
+  color: #e11d48 !important;
+}
+
+html.light [class*="text-amber-400"],
+html.light [class*="text-amber-300"] {
+  color: #d97706 !important;
+}
+
+html.light [class*="text-blue-400"],
+html.light [class*="text-blue-300"] {
+  color: #2563eb !important;
+}
+
+html.light [class*="text-indigo-400"],
+html.light [class*="text-indigo-300"] {
+  color: #4f46e5 !important;
+}
+
+html.light [class*="text-violet-400"],
+html.light [class*="text-violet-300"],
+html.light [class*="text-purple-400"],
+html.light [class*="text-purple-300"] {
+  color: #7c3aed !important;
+}
+
+/* Preserve gradient headings */
+html.light [class*="bg-clip-text"] {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* Preserve white text on saturated buttons */
+html.light [class*="bg-rose-500"],
+html.light [class*="bg-rose-600"],
+html.light [class*="bg-purple-600"],
+html.light [class*="bg-blue-600"],
+html.light [class*="bg-indigo-600"],
+html.light [class*="bg-[#2563eb]"],
+html.light [class*="from-indigo-600"],
+html.light [class*="from-violet-600"] {
+  color: #ffffff !important;
+}
+
+/* Inputs, selects, textareas */
+html.light input,
+html.light select,
+html.light textarea {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+html.light select option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+/* Backdrops */
+html.light [class*="bg-black/70"],
+html.light [class*="bg-black/65"],
+html.light [class*="bg-[#0a0d14]/90"] {
+  background-color: rgba(15, 23, 42, 0.55) !important;
+}
+
+/* Tables */
+html.light table thead tr {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light table tbody tr:hover {
+  background-color: rgba(15, 23, 42, 0.03) !important;
 }
